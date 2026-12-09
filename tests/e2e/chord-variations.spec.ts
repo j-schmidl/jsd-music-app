@@ -38,6 +38,14 @@ async function setSelection(page: Page, root: string, from: string[], to: string
   }
 }
 
+async function finishBuildSteps(page: Page) {
+  for (const step of BUILD_STEPS) {
+    await setSelection(page, step.root, step.start, step.target);
+    await page.getByTestId('variations-check').click();
+    await page.getByTestId('variations-next').click();
+  }
+}
+
 test.describe('Lernen — Akkord-Varianten', () => {
   test('the Lernen menu lists the game and opens step 1', async ({ page }) => {
     await open(page);
@@ -112,11 +120,7 @@ test.describe('Lernen — Akkord-Varianten', () => {
 
   test('"Von vorn" returns to step 1', async ({ page }) => {
     await open(page);
-    for (const step of BUILD_STEPS) {
-      await setSelection(page, step.root, step.start, step.target);
-      await page.getByTestId('variations-check').click();
-      await page.getByTestId('variations-next').click();
-    }
+    await finishBuildSteps(page);
     for (let round = 0; round < 6; round++) {
       await page.getByTestId('variations-answer-in').click();
       await page.getByTestId('variations-quiz-next').click();
@@ -129,11 +133,7 @@ test.describe('Lernen — Akkord-Varianten', () => {
 
   test('a wrong quiz answer reads "Nicht ganz." and shows the explanation', async ({ page }) => {
     await open(page);
-    for (const step of BUILD_STEPS) {
-      await setSelection(page, step.root, step.start, step.target);
-      await page.getByTestId('variations-check').click();
-      await page.getByTestId('variations-next').click();
-    }
+    await finishBuildSteps(page);
     const name = (await page.getByTestId('variations-quiz-chord').textContent()) ?? '';
     const inKey = IN_KEY_POOL.some((c) => c.name === name);
     await page.getByTestId(inKey ? 'variations-answer-out' : 'variations-answer-in').click();

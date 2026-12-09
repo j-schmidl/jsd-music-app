@@ -94,21 +94,17 @@ export function ChordVariations() {
     loadStep(stepIndex + 1);
   };
 
-  const restartQuiz = () => {
+  const restartQuiz = (next: Phase) => {
     setQuiz(pickQuiz(Math.random, QUIZ_LENGTH));
     setQuizIndex(0);
     setAnswer(null);
     setQuizScore(0);
-    setPhase('quiz');
+    setPhase(next);
   };
 
   const restartAll = () => {
     loadStep(0);
-    setQuiz(pickQuiz(Math.random, QUIZ_LENGTH));
-    setQuizIndex(0);
-    setAnswer(null);
-    setQuizScore(0);
-    setPhase('build');
+    restartQuiz('build');
   };
 
   const chord = quiz[quizIndex];
@@ -327,7 +323,7 @@ export function ChordVariations() {
               type="button"
               className="chord-variations__btn chord-variations__btn--primary"
               data-testid="variations-restart-quiz"
-              onClick={restartQuiz}
+              onClick={() => restartQuiz('quiz')}
             >
               Quiz nochmal
             </button>
