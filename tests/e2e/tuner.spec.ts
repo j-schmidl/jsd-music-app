@@ -228,6 +228,53 @@ test.describe('tuner indicator', () => {
   });
 });
 
+test.describe('intonation (just intonation per key)', () => {
+  test('defaults to equal temperament with no offsets', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('intonation-select')).toHaveValue('equal');
+    await expect(page.getByTestId('intonation-hint')).toHaveCount(0);
+    await expect(page.getByTestId('string-offset-G3')).toHaveCount(0);
+  });
+
+  test('a key re-targets every string by its just offset', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('intonation-select').selectOption('just:major:E');
+    await expect(page.getByTestId('intonation-hint')).toContainText('E-Dur');
+    // E-Dur on standard tuning: E ±0, A −2, D −4, G +16, B +2, E ±0 cents.
+    await expect(page.getByTestId('string-offset-E2')).toHaveText('±0');
+    await expect(page.getByTestId('string-offset-A2')).toHaveText('−2');
+    await expect(page.getByTestId('string-offset-D3')).toHaveText('−4');
+    await expect(page.getByTestId('string-offset-G3')).toHaveText('+16');
+    await expect(page.getByTestId('string-offset-B3')).toHaveText('+2');
+
+    // Back to equal temperament removes the offsets again.
+    await page.getByTestId('intonation-select').selectOption('equal');
+    await expect(page.getByTestId('string-offset-G3')).toHaveCount(0);
+  });
+
+  test('the choice persists across reload', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('intonation-select').selectOption('just:minor:A');
+    await page.reload();
+    await expect(page.getByTestId('intonation-select')).toHaveValue('just:minor:A');
+    await expect(page.getByTestId('intonation-hint')).toContainText('A-Moll');
+  });
+
+  test('the needle measures against the just target (demo tone on A2)', async ({ page }) => {
+    await page.goto('/?demo');
+    // A is the major third of F: its pure target sits 14 cents below 110 Hz.
+    await page.getByTestId('intonation-select').selectOption('just:major:F');
+    await expect(page.getByTestId('tuner')).toHaveAttribute('data-state', /(detected|in-tune)/, {
+      timeout: 5000,
+    });
+    await expect(page.getByTestId('tuner-just')).toHaveText('rein −14 ct');
+
+    // Chromatic mode tempers the detected note the same way.
+    await page.getByTestId('tuner-mode-chromatic').click();
+    await expect(page.getByTestId('tuner-just')).toHaveText('rein −14 ct');
+  });
+});
+
 // Headless Chromium can't feed real audio, so these drive the tuner with the
 // built-in `?demo` signal (a synthetic tone oscillating ±30 cents around A2).
 // They exercise the live display path — including the bottom region that the

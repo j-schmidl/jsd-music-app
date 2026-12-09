@@ -193,11 +193,22 @@
   width: 100%;
 }
 
+.tuner__bottom--just {
+  min-height: 108px;
+}
+
 .tuner__status {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
+}
+
+/* Offset of the just-intoned target from equal temperament, e.g. "rein −14 ct". */
+.tuner__just {
+  font-family: var(--font-title);
+  font-size: 12px;
+  color: var(--musik);
 }
 
 .tuner__hint {
