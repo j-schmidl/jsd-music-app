@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import './App.css';
 import { AutoSwitch } from './components/AutoSwitch';
 import { BottomNav } from './components/BottomNav';
@@ -9,7 +9,7 @@ import { MajorScales } from './components/MajorScales';
 import { Metronome } from './components/Metronome';
 import { MicButton } from './components/MicButton';
 import { MinorScales } from './components/MinorScales';
-import { Recorder } from './components/Recorder';
+import { Loopstation } from './components/Loopstation';
 import { ThemeToggle } from './components/ThemeToggle';
 import { Tuner } from './components/Tuner';
 import { TuningSelector } from './components/TuningSelector';
@@ -88,19 +88,21 @@ export default function App() {
   }, [tuning, pinned]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  // Auto-start the microphone once on mount so the user does not have to tap
-  // a "start" button first. If the browser blocks (permission denied, no mic),
-  // the MicButton in the header stays available for the user to retry.
-  const autoStartRef = useRef(false);
+  // The tuner listens while its tab is open, starting the microphone by itself
+  // so the user does not have to tap "start" first, and lets go of it on the
+  // other tabs (the Loopstation needs it, and it saves battery). If the browser
+  // blocks (permission denied, no mic), the MicButton in the header stays
+  // available for the user to retry.
+  const isTuner = activeTab === 'stimmen';
+  const { start: startPitch, stop: stopPitch, refreshDevices: refreshPitchDevices } = pitch;
   useEffect(() => {
-    if (autoStartRef.current) return;
-    autoStartRef.current = true;
-    void pitch.start();
-    // We also refresh the device list so the picker is populated even if the
+    if (!isTuner) return;
+    void startPitch();
+    // Refresh the device list too, so the picker is populated even if the
     // user never grants permission (labels will be empty placeholders).
-    void pitch.refreshDevices();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    void refreshPitchDevices();
+    return () => stopPitch();
+  }, [isTuner, startPitch, stopPitch, refreshPitchDevices]);
 
   const handleSelectString = (s: GuitarString) => {
     if (mode === 'manual') setPinned(s);
@@ -122,9 +124,8 @@ export default function App() {
     if (id === 'lernen') setLernenScreen('menu');
   };
 
-  const isTuner = activeTab === 'stimmen';
   const isMetronom = activeTab === 'metronom';
-  const isAufnahme = activeTab === 'aufnahme';
+  const isLoopstation = activeTab === 'loopstation';
   const isLernen = activeTab === 'lernen';
 
   return (
@@ -217,7 +218,7 @@ export default function App() {
           </>
         )}
         {isMetronom && <Metronome />}
-        {isAufnahme && <Recorder />}
+        {isLoopstation && <Loopstation />}
         {isLernen && lernenScreen === 'menu' && <LernenMenu onOpen={setLernenScreen} />}
         {isLernen && lernenScreen !== 'menu' && (
           <>

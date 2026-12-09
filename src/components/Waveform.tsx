@@ -4,15 +4,10 @@ import './Waveform.css';
 
 type Props = {
   buffer: Float32Array;
-  sampleRate: number;
-  /** Overhang margin (seconds) at each end, drawn dimmed. */
-  overhangSec?: number;
 };
 
-// Static waveform of one loop recording. The overhang margins (audio captured
-// just before/after the loop boundary) are drawn dimmed so it's clear which part
-// shifting can pull into view.
-export function Waveform({ buffer, sampleRate, overhangSec = 0 }: Props) {
+// Static waveform of one loop layer, drawn once per buffer.
+export function Waveform({ buffer }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -32,20 +27,15 @@ export function Waveform({ buffer, sampleRate, overhangSec = 0 }: Props) {
     const buckets = Math.max(1, Math.floor(cssWidth));
     const peaks = computePeaks(buffer, buckets);
     const mid = cssHeight / 2;
-    const overhangFrac = buffer.length > 0 ? (overhangSec * sampleRate) / buffer.length : 0;
 
     const accent = getComputedStyle(canvas).getPropertyValue('--wave-color').trim() || '#92a0f8';
 
+    ctx.fillStyle = accent;
     for (let x = 0; x < buckets; x++) {
-      const frac = x / buckets;
-      const inMargin = frac < overhangFrac || frac > 1 - overhangFrac;
       const h = Math.max(1, peaks[x] * (cssHeight - 4));
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = inMargin ? 0.3 : 1;
       ctx.fillRect(x, mid - h / 2, 1, h);
     }
-    ctx.globalAlpha = 1;
-  }, [buffer, sampleRate, overhangSec]);
+  }, [buffer]);
 
   return <canvas ref={canvasRef} className="waveform" aria-hidden="true" />;
 }
