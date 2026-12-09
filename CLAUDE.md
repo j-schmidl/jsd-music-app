@@ -7,8 +7,9 @@ only when project-level intent changes, not per-task. Detailed reference lives i
 `jsd-music-app` is a **mobile-first, backend-free music-learning web app** (Vite +
 React + TypeScript; all audio runs in the browser, nothing is sent to a server).
 v1's landing page is a **guitar tuner**. Bottom nav: **Stimmen** (tuner) /
-**Metronom** / **Lernen** — all implemented; **Stimmen stays first and is the
-landing page**. The owner is the primary developer and uses the app themselves.
+**Metronom** / **Loopstation** / **Lernen** — all implemented; **Stimmen stays
+first and is the landing page**. The owner is the primary developer and uses
+the app themselves.
 
 ## Docs
 
