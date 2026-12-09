@@ -205,3 +205,79 @@ test.describe('loopstation — leaving the tab', () => {
     await expectLoopHeard(page);
   });
 });
+
+// Counts the mic streams the page opens. `delayMs` answers each request late,
+// like a phone that takes a moment to open its mic.
+async function trackMics(page: Page, delayMs = 0) {
+  await page.addInitScript((delay) => {
+    const media = navigator.mediaDevices;
+    const open = media.getUserMedia.bind(media);
+    const mics = { pending: 0, streams: [] as MediaStream[] };
+    Object.assign(window, { __mics: mics });
+    media.getUserMedia = async (constraints) => {
+      mics.pending++;
+      try {
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        const stream = await open(constraints);
+        mics.streams.push(stream);
+        return stream;
+      } finally {
+        mics.pending--;
+      }
+    };
+  }, delayMs);
+}
+
+/** Streams opened so far and tracks still live, or null while a request is pending. */
+function mics(page: Page): Promise<{ opened: number; live: number } | null> {
+  return page.evaluate(() => {
+    const m = (window as unknown as { __mics: { pending: number; streams: MediaStream[] } }).__mics;
+    if (m.pending > 0) return null;
+    const tracks = m.streams.flatMap((s) => s.getAudioTracks());
+    return {
+      opened: m.streams.length,
+      live: tracks.filter((t) => t.readyState === 'live').length,
+    };
+  });
+}
+
+const liveMics = async (page: Page) => (await mics(page))?.live;
+
+test.describe('loopstation — microphone', () => {
+  test('the tuner lets go of a mic that opens only after the tab changed', async ({ page }) => {
+    // Leaving Stimmen while its mic is still opening must not leave a second
+    // stream next to the Loopstation's: on iOS it can take the mic mid-take.
+    await trackMics(page, 1000);
+    await page.goto('/');
+    await page.getByTestId('nav-loopstation').click();
+    await expect(page.getByTestId('mic-monitor')).toBeVisible();
+    await expect.poll(() => liveMics(page)).toBe(1);
+
+    await page.getByTestId('nav-stimmen').click();
+    await page.getByTestId('nav-loopstation').click();
+    await expect.poll(() => liveMics(page)).toBe(1);
+    await expect(page.getByTestId('mic-monitor')).toBeVisible();
+  });
+
+  test('a mic the Loopstation cannot record from is closed again', async ({ page }) => {
+    await trackMics(page);
+    // As if the capture module could not load (old browser, blocked file).
+    await page.addInitScript(() => {
+      AudioWorklet.prototype.addModule = () => Promise.reject(new Error('Modul blockiert'));
+    });
+    await page.goto('/');
+    await expect(page.getByTestId('tuner')).toHaveAttribute(
+      'data-state',
+      /listening|detected|in-tune/,
+    );
+    await page.getByTestId('nav-loopstation').click();
+    await expect(station(page).getByRole('alert')).toContainText('Modul blockiert');
+    await expect.poll(() => liveMics(page)).toBe(0);
+
+    // Every press on record asks for the mic again; none of them may stay open.
+    const before = (await mics(page))!.opened;
+    await page.getByTestId('loop-main').click();
+    await expect.poll(async () => (await mics(page))?.opened).toBe(before + 1);
+    await expect.poll(() => liveMics(page)).toBe(0);
+  });
+});

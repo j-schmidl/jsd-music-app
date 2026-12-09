@@ -388,8 +388,9 @@ export class LoopEngine {
 
   private async openMic(ctx: AudioContext, gen: number, deviceId?: string): Promise<void> {
     const current = () => gen === this.micGen && this.ctx === ctx;
+    let stream: MediaStream | undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: false,
           noiseSuppression: false,
@@ -419,6 +420,9 @@ export class LoopEngine {
       this.mic = { stream, source, node, sink, analyser };
       this.micStatus = 'listening';
     } catch (err) {
+      // A step after the mic opened failed (say the capture module did not
+      // load): close it, or every retry leaves one more stream running.
+      if (stream) stopTracks(stream);
       if (!current()) return;
       this.micStatus = 'error';
       this.micError = err instanceof Error ? err.message : 'Mikrofon nicht verfügbar';

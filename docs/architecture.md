@@ -167,6 +167,9 @@ Persist:   IndexedDB `musik-loopstation` (lib/loopStorage); WAV via lib/wav
   mirroring its peak onto `data-level`).
 - The tuner's mic (`usePitchDetection`) runs only while the Stimmen tab is
   open, so the tuner and the Loopstation never hold the mic at the same time.
+  Both sides count their starts (`genRef`, `micGen`): a start still waiting on
+  `getUserMedia` when the tab is left closes the stream it gets. `openMic` also
+  closes the stream when a later step fails, such as loading the worklet.
 
 ### Lernen — music-theory games
 
