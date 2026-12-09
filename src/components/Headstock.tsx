@@ -1,3 +1,4 @@
+import { formatCents } from '../lib/intonation';
 import { playFrequency } from '../lib/tone';
 import type { GuitarString, Tuning } from '../lib/tuning';
 import './Headstock.css';
@@ -247,7 +248,9 @@ function StringButton({ string, active, pulse, disabled, onSelect }: ButtonProps
       className={`string-btn${active ? ' string-btn--active' : ''}${pulse ? ' string-btn--pulse' : ''}`}
       data-testid={`string-${string.id}`}
       data-active={active}
-      aria-label={`${string.name}${string.octave} auswählen`}
+      aria-label={`${string.name}${string.octave} auswählen${
+        string.offsetCents !== undefined ? `, rein ${formatCents(string.offsetCents)} Cent` : ''
+      }`}
       aria-pressed={active}
       disabled={disabled && !active}
       onClick={() => {
@@ -256,6 +259,12 @@ function StringButton({ string, active, pulse, disabled, onSelect }: ButtonProps
       }}
     >
       {string.name}
+      {/* Just intonation: how far this string's target moved, in cents. */}
+      {string.offsetCents !== undefined && (
+        <span className="string-btn__offset" data-testid={`string-offset-${string.id}`}>
+          {formatCents(string.offsetCents)}
+        </span>
+      )}
     </button>
   );
 }

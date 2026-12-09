@@ -38,7 +38,8 @@ Netlify. `.editorconfig` keeps editors aligned with Prettier.
 ## Tests
 
 - **Vitest** for unit tests, co-located as `src/**/*.test.ts`, covering the pure
-  `lib/` layer (`tuning`, `scales`, `chords`, `tone`, `bpm`, `onset`). The
+  `lib/` layer (`tuning`, `intonation`, `scales`, `chords`, `keyChords`, `tone`,
+  `bpm`, `onset`, `recording`, `wav`, `waveform`). The
   onset/bpm tests decode **real WAV excerpts** in `tests/fixtures/audio/`
   (`<bpm>bpm-<timbre>.wav`) and assert detected tempo to within ±3 BPM — the exact
   algorithm that runs live is the one under test.

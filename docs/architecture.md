@@ -74,11 +74,21 @@ mic → usePitchDetection (pitchy / McLeod) → frequency
 - **`lib/tuning.ts`** is pure: note frequencies (A4 = 440 equal temperament),
   the tuning presets + custom-tuning persistence, and `nearestString` /
   `nearestNote` / cents math.
+- **`lib/intonation.ts`** is pure: the **intonation** setting — equal
+  temperament (default) or **just intonation in a chosen key**. `temperString`
+  re-targets a string/note to its 5-limit ratio above the key's tonic (tonic
+  stays at its equal-tempered pitch; offsets are at most ±18 cents) and records
+  `offsetCents` on the `GuitarString`. `App` derives `activeTuning` (same string
+  ids, tempered `freq`) from the selected `Tuning` + temperament, so detection,
+  the pinned string, the headstock and the reference tones all use the tempered
+  targets. Persisted under `jsd-temperament`.
 - Two orthogonal mode switches, both must stay: **auto vs. manual** (auto-pick
   the target string vs. pin one) and **guitar vs. chromatic** (string-based
   with a headstock vs. free 12-tone detection). See [CLAUDE.md](../CLAUDE.md) → "Tuner modes".
-- Components: `<Tuner>` (needle/readout, uses `<TunerRoll>`), `<Headstock>`
-  (string buttons), `<TuningSelector>`, `<CustomTuningEditor>`, `<MicButton>`
+  The intonation setting is a third, independent switch that applies to both.
+- Components: `<Tuner>` (needle/readout, uses `<TunerRoll>`; shows the just
+  offset under the note), `<Headstock>` (string buttons with an offset badge),
+  `<TuningSelector>`, `<IntonationSelect>`, `<CustomTuningEditor>`, `<MicButton>`
   (status + device picker), `<AutoSwitch>`.
 - A `?demo` URL flag (see `useDemoFrequency` in `App.tsx`) feeds a synthetic
   swept frequency so the display can be QA'd without a mic.
@@ -151,7 +161,8 @@ Export:    mixDown / encodeWav → mix.wav, <Spur>.wav, or <Spur>-loopN.wav
 ```
 ScaleGame (shared engine) ← config ← MajorScales / MinorScales
 ChordGame
-        ↑ all built on pure theory in lib/scales + lib/chords
+KeyChords (explainer, no scoring)
+        ↑ all built on pure theory in lib/scales + lib/chords + lib/keyChords
         ↑ note playback via lib/tone (Web Audio synth)
 ```
 
@@ -159,6 +170,11 @@ ChordGame
   spelling, scale/chord construction, enharmonic comparison). `chords.ts` also
   owns the chord game's difficulty tiers (`leicht`/`mittel`/`schwer` →
   `chordTypesFor`), which limit the chord types a round can draw from.
+- **`lib/keyChords.ts`** — the diatonic chords of a key: `diatonicChords(tonic,
+mode)` stacks thirds from the major / natural-minor scale into the seven
+  Stufenakkorde (degree, roman numeral, function, key-correct spelling), plus a
+  few common progressions. Rendered by `<KeyChords>` ("Akkorde nach Tonart"),
+  which persists its key under `jsd-keychords-settings`.
 - **`lib/tone.ts`** — a tiny Web Audio synth that plays a "plink" per note;
   lazy-creates one `AudioContext` (iOS requires creation inside a gesture).
 - **`components/ScaleGame.tsx`** is a configurable game engine; `MajorScales`
@@ -201,8 +217,8 @@ math (frequency, cents, onset, tempo, mixing) down in `lib/` so it stays testabl
 ## Testing
 
 - **Vitest** (`src/**/*.test.ts`) — co-located unit tests for the pure `lib/`
-  layer: `tuning`, `scales`, `chords`, `tone`, `bpm`, `onset`, `recording`,
-  `wav`, `waveform`. The onset/bpm
+  layer: `tuning`, `intonation`, `scales`, `chords`, `keyChords`, `tone`, `bpm`,
+  `onset`, `recording`, `wav`, `waveform`. The onset/bpm
   tests decode **real WAV excerpts** in `tests/fixtures/audio/`
   (`<bpm>bpm-<timbre>.wav`) and assert detected tempo to within ±3 BPM — so the
   exact algorithm that runs live is the one under test.

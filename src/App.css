@@ -154,6 +154,17 @@ button {
   color: var(--fund-02);
 }
 
+/* One-line explanation under the tuner controls while just intonation is on. */
+.app__intonation-hint {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  padding: 0 16px 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 .app__main {
   position: relative;
   z-index: 3;
