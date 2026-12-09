@@ -69,7 +69,7 @@ test.describe('custom guitar tuning', () => {
     await page.goto('/');
     await page.evaluate(() => {
       try {
-        localStorage.removeItem('jsd-custom-tuning');
+        localStorage.removeItem('musik-custom-tuning');
       } catch {
         /* ignore */
       }
@@ -90,7 +90,7 @@ test.describe('custom guitar tuning', () => {
     await page.goto('/');
     await page.evaluate(() => {
       try {
-        localStorage.removeItem('jsd-custom-tuning');
+        localStorage.removeItem('musik-custom-tuning');
       } catch {
         /* ignore */
       }

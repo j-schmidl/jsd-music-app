@@ -16,7 +16,7 @@ import './KeyChords.css';
 // seven chords of any major or minor key, numbered by scale degree (Stufe 1–7),
 // with their roman numerals, tones and harmonic function. Tap a row to hear it.
 
-const STORAGE_KEY = 'jsd-keychords-settings';
+const STORAGE_KEY = 'musik-keychords-settings';
 const CHORD_GAP_MS = 750;
 
 type Settings = { mode: KeyMode; tonic: string };

@@ -4,7 +4,9 @@ import './WaveBackground.css';
 // Two distinct wave figures from the Markensystem delivery. They orbit around
 // pivots placed above the visible app: one above the top-right corner, one
 // above the top-left corner.
-const WAVE_ASSETS = ['/waves/element_09.svg', '/waves/element_10.svg'];
+const WAVE_ASSETS = ['waves/element_09.svg', 'waves/element_10.svg'].map(
+  (file) => import.meta.env.BASE_URL + file,
+);
 
 export function WaveBackground() {
   const [markups, setMarkups] = useState<string[]>([]);

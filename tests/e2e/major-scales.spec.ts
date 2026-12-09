@@ -15,7 +15,7 @@ async function openMajorScales(page: Page) {
   // is established for localStorage access.
   await page.evaluate(() => {
     try {
-      localStorage.removeItem('jsd-majorscales-settings');
+      localStorage.removeItem('musik-majorscales-settings');
     } catch {
       /* ignore */
     }

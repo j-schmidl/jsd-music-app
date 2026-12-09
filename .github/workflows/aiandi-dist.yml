@@ -1,0 +1,55 @@
+name: aiandi-dist
+
+# Builds the app for aiandi.de/musik/ on every push to main and appends the
+# result as one commit to the `aiandi-dist` branch: the folder `aiandi-dist/`,
+# with `aiandi-dist/SOURCE` naming the main commit it was built from.
+#
+# aiandi.de's own build pins a commit of that branch and copies only that
+# folder; it never runs npm from this repo. So only this workflow writes to the
+# branch, and it never force-pushes: every pinned commit must stay reachable.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One run at a time, in order, so two quick merges cannot race on the branch.
+concurrency:
+  group: aiandi-dist
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build for aiandi.de/musik
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build with base /musik/
+        run: npm run build:aiandi
+      - name: Append the build to the aiandi-dist branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin aiandi-dist >/dev/null; then
+            git fetch --depth=1 origin aiandi-dist
+            git worktree add --detach ../out FETCH_HEAD
+          else
+            git worktree add --detach ../out
+            git -C ../out checkout --orphan aiandi-dist
+            git -C ../out rm -rfq .
+          fi
+          rm -rf ../out/aiandi-dist
+          cp -R dist ../out/aiandi-dist
+          echo "$GITHUB_SHA" > ../out/aiandi-dist/SOURCE
+          git -C ../out add -A aiandi-dist
+          git -C ../out commit -q -m "aiandi-dist: Build von $GITHUB_SHA"
+          git -C ../out push origin HEAD:refs/heads/aiandi-dist

@@ -14,7 +14,7 @@ const MINOR_CONFIG: ScaleGameConfig = {
   title: 'Moll-Tonleitern',
   // Natural minor step pattern; harmonic/melodic raise the 6th/7th degree.
   formula: 'G–h–G–G–h–G–G',
-  storageKey: 'jsd-minorscales-settings',
+  storageKey: 'musik-minorscales-settings',
   keys: MINOR_KEYS,
   infoTitle: 'Was bedeuten die Tonleiter-Arten?',
   info: [
