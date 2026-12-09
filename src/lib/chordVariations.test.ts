@@ -108,7 +108,6 @@ const EXPECTED: Record<string, { notes: string[]; inKey: boolean; outside: strin
   E7: { notes: ['E', 'G#', 'B', 'D'], inKey: false, outside: ['G#'] },
   C7: { notes: ['C', 'E', 'G', 'Bb'], inKey: false, outside: ['Bb'] },
   Gmaj7: { notes: ['G', 'B', 'D', 'F#'], inKey: false, outside: ['F#'] },
-  Dmaj7: { notes: ['D', 'F#', 'A', 'C#'], inKey: false, outside: ['F#', 'C#'] },
   Esus2: { notes: ['E', 'F#', 'B'], inKey: false, outside: ['F#'] },
   Fsus4: { notes: ['F', 'Bb', 'C'], inKey: false, outside: ['Bb'] },
   Bsus4: { notes: ['B', 'E', 'F#'], inKey: false, outside: ['F#'] },
@@ -143,7 +142,10 @@ describe('quiz pools', () => {
     expect(quizExplanation(byName('D7'))).toBe(
       'D7 = D – F# – A – C: F# ist eine schwarze Taste. Verlässt C-Dur. Ohne „m“ ist der Akkord Dur – und D-Dur braucht F# statt F.',
     );
-    expect(quizExplanation(byName('Dmaj7'))).toContain('F# und C# sind schwarze Tasten.');
+  });
+
+  it('needs exactly one black key per out-of-key chord, the one the piano marks', () => {
+    expect(OUT_OF_KEY_POOL.every((c) => c.outside.length === 1)).toBe(true);
   });
 });
 

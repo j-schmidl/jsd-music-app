@@ -233,7 +233,6 @@ export const OUT_OF_KEY_POOL: readonly QuizChord[] = [
     'Eine „7“ ohne „maj“ ist die kleine Sept: bei C das Bb, nicht B. Mit B wäre es Cmaj7.',
   ),
   quizChord('G', 'maj7', '„maj7“ ist die große Sept: bei G das F#, nicht F. Mit F wäre es G7.'),
-  quizChord('D', 'maj7', 'D-Dur braucht F#, und die große Sept auf D ist C#.'),
   quizChord(
     'E',
     'sus2',
@@ -280,6 +279,7 @@ export function quizExplanation(chord: QuizChord): string {
         : '';
     return `${head} alles weiße Tasten. Bleibt in C-Dur.${extra}`;
   }
-  const verb = chord.outside.length > 1 ? 'sind schwarze Tasten' : 'ist eine schwarze Taste';
-  return `${head} ${chord.outside.join(' und ')} ${verb}. Verlässt C-Dur. ${chord.why}`;
+  // Every out-of-key chord needs exactly one black key (pinned in the tests),
+  // because the piano can mark only one key as wrong.
+  return `${head} ${chord.outside[0]} ist eine schwarze Taste. Verlässt C-Dur. ${chord.why}`;
 }
