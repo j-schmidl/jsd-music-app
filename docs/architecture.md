@@ -256,7 +256,10 @@ math (frequency, cents, onset, tempo, mixing) down in `lib/` so it stays testabl
   `aiandi-dist/SOURCE` (the main commit it was built from). aiandi.de's build
   pins a commit of that branch and copies only the folder, so a new version goes
   live there through a PR in the aiandi.de repo. The branch is never
-  force-pushed; only the workflow writes to it.
+  force-pushed; only the workflow writes to it. npm runs only in the
+  workflow's `build` job, whose token can only read; the `publish` job holds
+  the write token and runs no npm, so dependency code never sees a token that
+  can push.
 - aiandi.de serves `/musik/**` with a strict CSP (`default-src 'self'`,
   `script-src 'self'`, `style-src 'self'`, no other hosts) and
   `Permissions-Policy: microphone=(self)`, on an origin shared with other apps.
