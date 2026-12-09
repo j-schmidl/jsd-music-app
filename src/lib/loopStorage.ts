@@ -2,7 +2,7 @@
 // per loop for the list, and the audio of its layers in a second store, so
 // listing stays cheap no matter how long the loops are.
 
-export type SavedLayer = { id: string; name: string; muted: boolean; samples: Float32Array };
+type SavedLayer = { id: string; name: string; muted: boolean; samples: Float32Array };
 
 export type SavedLoopInfo = {
   id: string;

@@ -39,8 +39,8 @@ import { estimateBpm } from '../lib/onset';
 import { stretchLoops } from '../lib/timeStretch';
 import { createCaptureNode, type CaptureChunk } from './loopCapture';
 
-export type LoopStatus = 'empty' | 'countin' | 'recording' | 'playing' | 'paused';
-export type MicStatus = 'idle' | 'starting' | 'listening' | 'error';
+type LoopStatus = 'empty' | 'countin' | 'recording' | 'playing' | 'paused';
+type MicStatus = 'idle' | 'starting' | 'listening' | 'error';
 
 export type LayerView = {
   id: string;
@@ -55,8 +55,6 @@ export type LayerView = {
 
 export type LoopView = {
   status: LoopStatus;
-  /** Mode of the take that started the loop (null when loaded or empty). */
-  takeMode: LoopMode | null;
   /** An overdub is open: pressed, not yet ended. */
   overdubbing: boolean;
   /** A take or overdub has ended and is still capturing its Ausklang. */
@@ -257,7 +255,6 @@ export class LoopEngine {
     if (this.take && this.layers[0]) recording.add(this.layers[0].id);
     return {
       status: this.status,
-      takeMode: this.takeMode,
       overdubbing: this.captures.some((c) => c.overdub && c.window.endFrame === null),
       ringing: this.ctx !== null && this.isRinging(this.now()),
       layers: this.layers.map((l) => ({
