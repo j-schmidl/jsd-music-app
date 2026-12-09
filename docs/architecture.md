@@ -162,7 +162,8 @@ Export:    mixDown / encodeWav → mix.wav, <Spur>.wav, or <Spur>-loopN.wav
 ScaleGame (shared engine) ← config ← MajorScales / MinorScales
 ChordGame
 KeyChords (explainer, no scoring)
-        ↑ all built on pure theory in lib/scales + lib/chords + lib/keyChords
+ChordVariations (build → quiz → done, C major only)
+        ↑ all built on pure theory in lib/scales + lib/chords + lib/keyChords + lib/chordVariations
         ↑ note playback via lib/tone (Web Audio synth)
 ```
 
@@ -175,6 +176,14 @@ mode)` stacks thirds from the major / natural-minor scale into the seven
   Stufenakkorde (degree, roman numeral, function, key-correct spelling), plus a
   few common progressions. Rendered by `<KeyChords>` ("Akkorde nach Tonart"),
   which persists its key under `jsd-keychords-settings`.
+- **`lib/chordVariations.ts`** — content and helpers for "Akkord-Varianten": the
+  seven build steps as data (`BUILD_STEPS`: Dm, G, Dsus4, Dsus2, Dm7, D7sus4, G7),
+  the selection helpers (`toggleNote`, `degreeChips`, `describeSelection`,
+  `wrongFeedback`), a locally defined `7sus4` chord type (deliberately not in
+  `CHORD_TYPES`, which would change the ChordGame levels), and the curated
+  in-key / out-of-key quiz pools with `pickQuiz(rng, n)`. Rendered by
+  `<ChordVariations>`, a three-phase screen (`data-phase` build / quiz / done)
+  with no persisted state.
 - **`lib/tone.ts`** — a tiny Web Audio synth that plays a "plink" per note;
   lazy-creates one `AudioContext` (iOS requires creation inside a gesture).
 - **`components/ScaleGame.tsx`** is a configurable game engine; `MajorScales`
@@ -217,7 +226,7 @@ math (frequency, cents, onset, tempo, mixing) down in `lib/` so it stays testabl
 ## Testing
 
 - **Vitest** (`src/**/*.test.ts`) — co-located unit tests for the pure `lib/`
-  layer: `tuning`, `intonation`, `scales`, `chords`, `keyChords`, `tone`, `bpm`,
+  layer: `tuning`, `intonation`, `scales`, `chords`, `keyChords`, `chordVariations`, `tone`, `bpm`,
   `onset`, `recording`, `wav`, `waveform`. The onset/bpm
   tests decode **real WAV excerpts** in `tests/fixtures/audio/`
   (`<bpm>bpm-<timbre>.wav`) and assert detected tempo to within ±3 BPM — so the

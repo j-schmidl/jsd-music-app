@@ -6,6 +6,7 @@ import { ChordGame } from './components/ChordGame';
 import { CustomTuningEditor } from './components/CustomTuningEditor';
 import { Headstock } from './components/Headstock';
 import { IntonationSelect } from './components/IntonationSelect';
+import { ChordVariations } from './components/ChordVariations';
 import { KeyChords } from './components/KeyChords';
 import { MajorScales } from './components/MajorScales';
 import { Metronome } from './components/Metronome';
@@ -274,6 +275,7 @@ export default function App() {
             {lernenScreen === 'minor-scales' && <MinorScales />}
             {lernenScreen === 'chord-game' && <ChordGame />}
             {lernenScreen === 'key-chords' && <KeyChords />}
+            {lernenScreen === 'chord-variations' && <ChordVariations />}
           </>
         )}
       </main>
@@ -286,13 +288,20 @@ export default function App() {
 
 // Every learning game reachable from the Lernen menu. Add a tile here and a
 // render branch in <main> to wire up a new game — no other plumbing needed.
-type LernenScreen = 'menu' | 'major-scales' | 'minor-scales' | 'chord-game' | 'key-chords';
+type LernenScreen =
+  | 'menu'
+  | 'major-scales'
+  | 'minor-scales'
+  | 'chord-game'
+  | 'key-chords'
+  | 'chord-variations';
 
 const LERNEN_GAMES: { id: Exclude<LernenScreen, 'menu'>; title: string; sub: string }[] = [
   { id: 'major-scales', title: 'Dur-Tonleitern', sub: 'Major Scales üben' },
   { id: 'minor-scales', title: 'Moll-Tonleitern', sub: 'Minor Scales üben' },
   { id: 'chord-game', title: 'Akkorde erkennen', sub: 'Akkorde benennen & bauen' },
   { id: 'key-chords', title: 'Akkorde nach Tonart', sub: 'Stufen 1–7 jeder Tonart erklärt' },
+  { id: 'chord-variations', title: 'Akkord-Varianten', sub: 'sus, 7 & Co. als Spiel erklärt' },
 ];
 
 function LernenMenu({ onOpen }: { onOpen: (screen: LernenScreen) => void }) {
