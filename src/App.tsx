@@ -5,6 +5,8 @@ import { BottomNav } from './components/BottomNav';
 import { ChordGame } from './components/ChordGame';
 import { CustomTuningEditor } from './components/CustomTuningEditor';
 import { Headstock } from './components/Headstock';
+import { IntonationSelect } from './components/IntonationSelect';
+import { KeyChords } from './components/KeyChords';
 import { MajorScales } from './components/MajorScales';
 import { Metronome } from './components/Metronome';
 import { MicButton } from './components/MicButton';
@@ -18,6 +20,14 @@ import { WaveBackground } from './components/WaveBackground';
 import { Wordmark } from './components/Wordmark';
 import { usePitchDetection } from './hooks/usePitchDetection';
 import { useTheme } from './hooks/useTheme';
+import {
+  formatCents,
+  keyName,
+  loadTemperament,
+  saveTemperament,
+  temperString,
+  type Temperament,
+} from './lib/intonation';
 import { CHROMATIC_MIN_FREQ, lowFreqFloor } from './lib/pitch';
 import {
   CUSTOM_TUNING_ID,
@@ -41,6 +51,13 @@ export default function App() {
   // `tuning` so it survives even while a preset is selected.
   const [customTuning, setCustomTuning] = useState<Tuning>(() => loadCustomTuning());
   const [pinned, setPinned] = useState<GuitarString | null>(null);
+  // Equal temperament (default) or just intonation in a chosen key; moves every
+  // target a few cents so the strings fit that key (see lib/intonation).
+  const [temperament, setTemperamentState] = useState<Temperament>(() => loadTemperament());
+  const setTemperament = (t: Temperament) => {
+    setTemperamentState(t);
+    saveTemperament(t);
+  };
   const [activeTab, setActiveTab] = useState('stimmen');
   const [lernenScreen, setLernenScreen] = useState<LernenScreen>('menu');
   // Reject phantom sub-bass the detector finds in near-silence by flooring
@@ -56,16 +73,29 @@ export default function App() {
   const effectiveFrequency = demoFrequency ?? pitch.frequency;
   const isChromatic = tunerMode === 'chromatic';
 
+  // The active tuning with every string re-targeted for the temperament. Ids
+  // are unchanged, so pinned strings and the headstock keep matching.
+  const activeTuning = useMemo<Tuning>(
+    () => ({ ...tuning, strings: tuning.strings.map((s) => temperString(s, temperament)) }),
+    [tuning, temperament],
+  );
+
   const detected = useMemo<GuitarString | null>(() => {
     if (effectiveFrequency === null) return null;
     return isChromatic
-      ? nearestNote(effectiveFrequency)
-      : nearestString(effectiveFrequency, tuning.strings);
-  }, [effectiveFrequency, tuning, isChromatic]);
+      ? temperString(nearestNote(effectiveFrequency), temperament)
+      : nearestString(effectiveFrequency, activeTuning.strings);
+  }, [effectiveFrequency, activeTuning, isChromatic, temperament]);
+
+  // The pinned string, resolved against the current temperament so a key
+  // change re-targets it immediately.
+  const pinnedString = pinned
+    ? (activeTuning.strings.find((s) => s.id === pinned.id) ?? null)
+    : null;
 
   // Chromatic mode always tracks whatever is detected — there is no manual
   // string to pin.
-  const target = isChromatic ? detected : mode === 'auto' ? detected : pinned;
+  const target = isChromatic ? detected : mode === 'auto' ? detected : pinnedString;
 
   // Deliberate derived-state sync: pinned is recomputed when mode/detection
   // changes, which inherently means setState inside an effect.
@@ -182,7 +212,16 @@ export default function App() {
           {!isChromatic && (
             <TuningSelector active={tuning} onChange={setTuning} custom={customTuning} />
           )}
+          <IntonationSelect value={temperament} onChange={setTemperament} />
         </div>
+      )}
+
+      {isTuner && temperament.kind === 'just' && (
+        <p className="app__intonation-hint" data-testid="intonation-hint">
+          Reine Stimmung in {keyName(temperament.tonic, temperament.mode)}: Jeder Ton ist auf ein
+          reines Verhältnis zum Grundton gestimmt, die große Terz z. B. {formatCents(-13.69)} Cent.
+          Akkorde dieser Tonart klingen dann ohne Schwebung.
+        </p>
       )}
 
       {isTuner && !isChromatic && isCustomTuning && (
@@ -200,6 +239,7 @@ export default function App() {
               stalled={pitch.stalled && demoFrequency === null}
               onRestart={() => void pitch.start(pitch.activeDeviceId ?? undefined)}
               onStart={() => void pitch.start()}
+              justIntonation={temperament.kind === 'just'}
               prompt={
                 isChromatic
                   ? 'Spiele einen Ton — er wird erkannt'
@@ -208,7 +248,7 @@ export default function App() {
             />
             {!isChromatic && (
               <Headstock
-                tuning={tuning}
+                tuning={activeTuning}
                 mode={mode}
                 target={target}
                 detected={detected}
@@ -234,6 +274,7 @@ export default function App() {
             {lernenScreen === 'major-scales' && <MajorScales />}
             {lernenScreen === 'minor-scales' && <MinorScales />}
             {lernenScreen === 'chord-game' && <ChordGame />}
+            {lernenScreen === 'key-chords' && <KeyChords />}
           </>
         )}
       </main>
@@ -246,12 +287,13 @@ export default function App() {
 
 // Every learning game reachable from the Lernen menu. Add a tile here and a
 // render branch in <main> to wire up a new game — no other plumbing needed.
-type LernenScreen = 'menu' | 'major-scales' | 'minor-scales' | 'chord-game';
+type LernenScreen = 'menu' | 'major-scales' | 'minor-scales' | 'chord-game' | 'key-chords';
 
 const LERNEN_GAMES: { id: Exclude<LernenScreen, 'menu'>; title: string; sub: string }[] = [
   { id: 'major-scales', title: 'Dur-Tonleitern', sub: 'Major Scales üben' },
   { id: 'minor-scales', title: 'Moll-Tonleitern', sub: 'Minor Scales üben' },
   { id: 'chord-game', title: 'Akkorde erkennen', sub: 'Akkorde benennen & bauen' },
+  { id: 'key-chords', title: 'Akkorde nach Tonart', sub: 'Stufen 1–7 jeder Tonart erklärt' },
 ];
 
 function LernenMenu({ onOpen }: { onOpen: (screen: LernenScreen) => void }) {

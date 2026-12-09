@@ -34,6 +34,7 @@
 }
 
 .string-btn {
+  position: relative;
   width: 44px;
   height: 44px;
   min-width: 44px;
@@ -60,6 +61,23 @@
 
 .string-btn:disabled {
   cursor: default;
+}
+
+/* Just-intonation offset badge, e.g. "−14", tucked under the button. */
+.string-btn__offset {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--musik);
+  font-family: var(--font-title);
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .string-btn:hover:not(:disabled) {

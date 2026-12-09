@@ -5,6 +5,9 @@ export type GuitarString = {
   readonly name: NoteName;
   readonly octave: number;
   readonly freq: number;
+  /** Set when a temperament other than equal moved this target (lib/intonation):
+   *  how many cents `freq` sits above (+) or below (−) the equal-tempered pitch. */
+  readonly offsetCents?: number;
 };
 
 export type Tuning = {

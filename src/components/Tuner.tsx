@@ -1,3 +1,4 @@
+import { formatCents } from '../lib/intonation';
 import type { GuitarString } from '../lib/tuning';
 import { centsOff, getTuningHint, isInTune } from '../lib/tuning';
 import { TunerRoll } from './TunerRoll';
@@ -14,6 +15,9 @@ type Props = {
   // affordance (the hook also auto-restarts shortly after).
   stalled?: boolean;
   onRestart?: () => void;
+  // True while a just-intonation key is active: reserves a line under the note
+  // for the target's offset from equal temperament.
+  justIntonation?: boolean;
 };
 
 const MAX_DISPLAY_CENTS = 50;
@@ -27,6 +31,7 @@ export function Tuner({
   prompt,
   stalled = false,
   onRestart,
+  justIntonation = false,
 }: Props) {
   const hasSignal = frequency !== null && target !== null;
   const cents = hasSignal ? centsOff(frequency!, target!.freq) : 0;
@@ -104,7 +109,7 @@ export function Tuner({
       {/* Fixed-height region so swapping between idle / listening / detected
           / in-tune / error never reflows the page. The hint slot always
           occupies its line; only its visibility changes. */}
-      <div className="tuner__bottom">
+      <div className={`tuner__bottom${justIntonation ? ' tuner__bottom--just' : ''}`}>
         {stalled && listening ? (
           <div className="tuner__stalled" data-testid="tuner-stalled">
             <span className="tuner__stalled-msg">Kein Signal</span>
@@ -154,6 +159,11 @@ export function Tuner({
                   {target.name}
                   <sup>{target.octave}</sup>
                 </span>
+                {target.offsetCents !== undefined && (
+                  <span className="tuner__just" data-testid="tuner-just">
+                    rein {formatCents(target.offsetCents)} ct
+                  </span>
+                )}
               </div>
             )}
 
