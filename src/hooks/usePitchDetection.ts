@@ -68,6 +68,9 @@ export function usePitchDetection(options: { minFreq?: number } = {}): PitchStat
   // Lets the loop trigger a full restart without referencing `start` before it
   // is declared. Pointed at the live `start` on every render.
   const startRef = useRef<((deviceId?: string) => Promise<void>) | undefined>(undefined);
+  // Bumped by every start() and stop(), so a start() still waiting on the mic
+  // knows when it was cancelled (tab left) or replaced, and lets go.
+  const genRef = useRef(0);
 
   const clearStall = useCallback(() => {
     silentSinceRef.current = null;
@@ -78,6 +81,7 @@ export function usePitchDetection(options: { minFreq?: number } = {}): PitchStat
   }, []);
 
   const stop = useCallback(() => {
+    genRef.current++;
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -95,6 +99,13 @@ export function usePitchDetection(options: { minFreq?: number } = {}): PitchStat
 
   const start = useCallback(
     async (deviceId?: string) => {
+      const gen = ++genRef.current;
+      const cancelled = (stream?: MediaStream) => {
+        if (gen === genRef.current) return false;
+        stream?.getTracks().forEach((t) => t.stop());
+        return true;
+      };
+
       // Tear down the previous stream before switching devices or restarting.
       if (streamRef.current || audioCtxRef.current) {
         if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
@@ -103,6 +114,7 @@ export function usePitchDetection(options: { minFreq?: number } = {}): PitchStat
         streamRef.current = null;
         await audioCtxRef.current?.close().catch(() => undefined);
         audioCtxRef.current = null;
+        if (cancelled()) return;
       }
 
       clearStall();
@@ -119,10 +131,12 @@ export function usePitchDetection(options: { minFreq?: number } = {}): PitchStat
           },
         };
         const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        if (cancelled(stream)) return;
         streamRef.current = stream;
 
         // Labels only populate after the first permission grant.
         await refreshDevices();
+        if (cancelled(stream)) return;
         const track = stream.getAudioTracks()[0];
         const settings = track?.getSettings();
         const resolvedDeviceId = settings?.deviceId ?? deviceId ?? null;
@@ -185,6 +199,7 @@ export function usePitchDetection(options: { minFreq?: number } = {}): PitchStat
         };
         rafRef.current = requestAnimationFrame(loop);
       } catch (err) {
+        if (cancelled()) return;
         setStatus('error');
         setError(err instanceof Error ? err.message : 'microphone unavailable');
       }

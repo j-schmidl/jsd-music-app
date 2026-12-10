@@ -7,6 +7,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 const pwaDisabled = process.env.DISABLE_PWA === '1';
 
 export default defineConfig({
+  build: {
+    // Ship the Loopstation's AudioWorklet as a file, never as an inlined data:
+    // URL, so a strict CSP (`script-src 'self'`) still lets it load.
+    assetsInlineLimit: (file) => (file.endsWith('Worklet.js') ? false : undefined),
+  },
   plugins: [
     react(),
     VitePWA({
