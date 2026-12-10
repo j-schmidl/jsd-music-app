@@ -5,7 +5,7 @@ const MAJOR_CONFIG: ScaleGameConfig = {
   id: 'major-scales',
   title: 'Dur-Tonleitern',
   formula: 'G–G–h–G–G–G–h',
-  storageKey: 'jsd-majorscales-settings',
+  storageKey: 'musik-majorscales-settings',
   keys: KEYS,
   buildRound: (tonic) => ({ notes: buildMajorScale(tonic), quality: 'dur' }),
   infoTitle: 'Wie ist eine Dur-Tonleiter aufgebaut?',

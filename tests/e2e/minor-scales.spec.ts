@@ -14,7 +14,7 @@ async function openMinorScales(page: Page) {
   await page.goto('/');
   await page.evaluate(() => {
     try {
-      localStorage.removeItem('jsd-minorscales-settings');
+      localStorage.removeItem('musik-minorscales-settings');
     } catch {
       /* ignore */
     }

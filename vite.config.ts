@@ -6,7 +6,13 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Set DISABLE_PWA=1 to skip SW generation; production deploys leave it enabled.
 const pwaDisabled = process.env.DISABLE_PWA === '1';
 
+// Served from the site root on Netlify and from /musik/ on aiandi.de
+// (`npm run build:aiandi`). BASE_PATH sets Vite's base and the PWA scope, so the
+// service worker never claims more than the app's own folder.
+const base = process.env.BASE_PATH ?? '/';
+
 export default defineConfig({
+  base,
   build: {
     // Ship the Loopstation's AudioWorklet as a file, never as an inlined data:
     // URL, so a strict CSP (`script-src 'self'`) still lets it load.
@@ -26,8 +32,8 @@ export default defineConfig({
         background_color: '#1E0032',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         lang: 'de',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },

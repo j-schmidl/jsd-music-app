@@ -13,8 +13,10 @@ docs index live in [CLAUDE.md](../CLAUDE.md); structure/data-flow in
   Tailwind, no styled-components. Linted by **Stylelint** (`stylelint-config-standard`,
   config in `stylelint.config.js`; the selector rule allows BEM
   `block__element--modifier` naming).
-- **Fonts**: Google Fonts — `Space Mono` (titles) and `IBM Plex Sans` (body),
-  loaded via `<link>` in `index.html`.
+- **Fonts**: `Space Mono` (titles) and `IBM Plex Sans` (body), self-hosted via
+  `@fontsource/space-mono` and `@fontsource/ibm-plex-sans` (latin subset,
+  imported in `src/main.tsx`). No request goes to Google, and the strict CSP on
+  aiandi.de needs no font host.
 - **TypeScript**: `strict` is on in all three project configs
   (`tsconfig.{app,node,test}.json`). The build (`tsc -b && vite build`)
   type-checks everything.
@@ -61,6 +63,7 @@ Netlify. `.editorconfig` keeps editors aligned with Prettier.
 ```bash
 npm run dev        # Vite dev server at http://localhost:5173
 npm run build      # Production build to dist/
+npm run build:aiandi  # Same, with base /musik/ for aiandi.de (CI publishes it to the aiandi-dist branch)
 npm run preview    # Preview production build
 npm test           # Vitest unit tests (watch mode)
 npm run test:run   # Vitest single run
