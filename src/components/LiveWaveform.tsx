@@ -8,7 +8,7 @@ type Props = {
 
 // Live input oscilloscope ("Ausschlag") shown while the mic is open / recording.
 // It drives its own requestAnimationFrame loop and draws straight to a canvas, so
-// the parent <Recorder> never re-renders at frame rate. The current peak is also
+// the parent <Loopstation> never re-renders at frame rate. The current peak is also
 // mirrored onto a `data-level` attribute so it can be asserted in E2E tests.
 export function LiveWaveform({ active, read }: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -74,7 +74,7 @@ export function LiveWaveform({ active, read }: Props) {
   if (!active) return null;
 
   return (
-    <div ref={rootRef} className="live-waveform" data-testid="recorder-monitor" data-level="0">
+    <div ref={rootRef} className="live-waveform" data-testid="mic-monitor" data-level="0">
       <canvas ref={canvasRef} className="live-waveform__canvas" aria-hidden="true" />
     </div>
   );

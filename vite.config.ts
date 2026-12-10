@@ -13,6 +13,11 @@ const base = process.env.BASE_PATH ?? '/';
 
 export default defineConfig({
   base,
+  build: {
+    // Ship the Loopstation's AudioWorklet as a file, never as an inlined data:
+    // URL, so a strict CSP (`script-src 'self'`) still lets it load.
+    assetsInlineLimit: (file) => (file.endsWith('Worklet.js') ? false : undefined),
+  },
   plugins: [
     react(),
     VitePWA({
