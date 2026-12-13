@@ -165,10 +165,6 @@ export const SUFFIX_CATALOG: readonly SuffixInfo[] = buildCatalog();
 
 const SUFFIX_BY_ID = new Map(SUFFIX_CATALOG.map((s) => [s.id, s]));
 
-export function suffixInfo(id: string): SuffixInfo | undefined {
-  return SUFFIX_BY_ID.get(id);
-}
-
 /** The database entry for a root pitch class + suffix id: its key, suffix and canonical symbol. */
 export function entrySymbol(pc: number, suffixId: string): string {
   return ROOTS[pc] + (SUFFIX_BY_ID.get(suffixId)?.symbol ?? '');

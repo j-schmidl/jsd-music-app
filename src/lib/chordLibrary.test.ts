@@ -438,10 +438,9 @@ describe('transposeChordSymbol', () => {
       'sus',
       '°7',
       'ø',
-      'C5',
+      '5',
     ]) {
       const symbol = `C${text}`;
-      if (!parseChordSymbol(symbol)) continue;
       expect(transposeChordSymbol(symbol, 2)).toBe(`D${text}`);
     }
   });
