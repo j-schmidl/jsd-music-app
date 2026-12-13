@@ -30,8 +30,6 @@ import {
   type Notation,
 } from './chordLibrary';
 
-export type { Notation };
-
 // ---------------------------------------------------------------------------
 // Model
 // ---------------------------------------------------------------------------
@@ -102,7 +100,7 @@ export interface ParseOptions {
 
 /** Tabs expand to the next multiple of this many columns. Any stop works as long as it is the
  * same for the chord line and its lyric line; 4 is what most editors and sites use. */
-export const TAB_STOP = 4;
+const TAB_STOP = 4;
 
 function expandTabs(line: string): string {
   if (!line.includes('\t')) return line;
@@ -407,13 +405,15 @@ function parseChordsOverLyrics(
   builder: SongBuilder,
   meta: Meta,
 ): void {
-  const chordsAt = (i: number): ChordPlacement[] | null => {
-    const raw = lines[i];
-    if (!raw || raw.tab || !raw.text.trim()) return null;
-    if (sectionLabel(raw.text) !== null || capoOf(raw.text) !== null) return null;
-    if (KEY_RE.test(raw.text) || TAB_LINE_RE.test(raw.text)) return null;
-    return chordLine(raw.text, notation);
-  };
+  // A line that is neither blank, tab text, a header, nor capo/key metadata: chords or lyrics.
+  const plain = (raw: RawLine | undefined): raw is RawLine =>
+    raw !== undefined &&
+    !raw.tab &&
+    raw.text.trim() !== '' &&
+    sectionLabel(raw.text) === null &&
+    capoOf(raw.text) === null &&
+    !KEY_RE.test(raw.text) &&
+    !TAB_LINE_RE.test(raw.text);
 
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i];
@@ -438,22 +438,13 @@ function parseChordsOverLyrics(
       }
     }
     if (commonLine(raw, builder, meta)) continue;
-    const chords = chordsAt(i);
+    const chords = plain(raw) ? chordLine(raw.text, notation) : null;
     if (!chords) {
       builder.add({ kind: 'lyrics', text: raw.text });
       continue;
     }
     const next = lines[i + 1];
-    const pairs =
-      next !== undefined &&
-      !next.tab &&
-      next.text.trim() !== '' &&
-      sectionLabel(next.text) === null &&
-      capoOf(next.text) === null &&
-      !KEY_RE.test(next.text) &&
-      !TAB_LINE_RE.test(next.text) &&
-      chordsAt(i + 1) === null;
-    if (pairs) {
+    if (plain(next) && chordLine(next.text, notation) === null) {
       builder.add({ kind: 'pair', chords, lyrics: next.text });
       i += 1;
     } else {
