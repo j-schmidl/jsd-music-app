@@ -10,6 +10,7 @@ import {
   ROOTS,
   SUFFIX_CATALOG,
   SUFFIX_GROUPS,
+  detectNotation,
   entryFor,
   entrySymbol,
   formatChordSymbol,
@@ -540,5 +541,135 @@ describe('voicingsFor', () => {
       expect(result.kind).toBe('exact');
       expect(result.kind === 'exact' && result.voicings).toEqual(GUITAR_CHORDS[key][suffix]);
     }
+  });
+});
+
+describe('German notation (H = B natural, B = B-flat)', () => {
+  type Notation = 'english' | 'german';
+  const pcOf = (input: string, notation: Notation) => {
+    const parsed = parseChordSymbol(input, { notation });
+    return parsed ? [parsed.root.pc, parsed.quality, parsed.bass?.pc] : null;
+  };
+
+  // [input, expected in english mode, expected in german mode]; [root pc, quality, bass pc]
+  const table: [string, unknown, unknown][] = [
+    ['H', [11, 'major', undefined], [11, 'major', undefined]],
+    ['Hm', [11, 'minor', undefined], [11, 'minor', undefined]],
+    ['H7', [11, '7', undefined], [11, '7', undefined]],
+    ['B', [11, 'major', undefined], [10, 'major', undefined]],
+    ['Bm', [11, 'minor', undefined], [10, 'minor', undefined]],
+    ['B7', [11, '7', undefined], [10, '7', undefined]],
+    ['Bmaj7', [11, 'maj7', undefined], [10, 'maj7', undefined]],
+    ['Hm/D', [11, 'minor', 2], [11, 'minor', 2]],
+    ['D/H', [2, 'major', 11], [2, 'major', 11]],
+    ['D/B', [2, 'major', 11], [2, 'major', 10]],
+    ['Bm/D', [11, 'minor', 2], [10, 'minor', 2]],
+    ['Bb', [10, 'major', undefined], [10, 'major', undefined]],
+    ['Bbm7', [10, 'm7', undefined], [10, 'm7', undefined]],
+    ['A#', [10, 'major', undefined], [10, 'major', undefined]],
+    ['H#', [0, 'major', undefined], [0, 'major', undefined]],
+    ['B#', [0, 'major', undefined], null],
+    ['Hb', null, null],
+    ['Hbm', null, null],
+    ['D/Hb', null, null],
+    ['[B7]', [11, '7', undefined], [10, '7', undefined]],
+    ['Cis', null, null],
+  ];
+
+  it.each(table)('%s', (input, english, german) => {
+    expect(pcOf(input, 'english')).toEqual(english);
+    expect(pcOf(input, 'german')).toEqual(german);
+  });
+
+  it('defaults to English', () => {
+    expect(parseChordSymbol('B')!.root.pc).toBe(11);
+  });
+
+  it('formats German chords in either notation', () => {
+    const fmt = (s: string, from: Notation, to: Notation) =>
+      formatChordSymbol(parseChordSymbol(s, { notation: from })!, to);
+    expect(fmt('H7', 'german', 'english')).toBe('B7');
+    expect(fmt('B7', 'german', 'english')).toBe('Bb7');
+    expect(fmt('Bb7', 'german', 'english')).toBe('Bb7');
+    expect(fmt('Bm/D', 'german', 'english')).toBe('Bbm/D');
+    expect(fmt('B7', 'english', 'german')).toBe('H7');
+    expect(fmt('Bb', 'english', 'german')).toBe('B');
+    expect(fmt('D/B', 'english', 'german')).toBe('D/H');
+    expect(fmt('Hm', 'german', 'german')).toBe('Hm');
+    expect(fmt('Bm', 'german', 'german')).toBe('Bm');
+  });
+
+  // [symbol, semitones, expected], all with notation: 'german'
+  const shifts: [string, number, string][] = [
+    ['H', 1, 'C'],
+    ['B', 2, 'C'],
+    ['C', -1, 'H'],
+    ['A', 1, 'B'],
+    ['H', 0, 'H'],
+    ['B', 1, 'H'],
+    ['H', -1, 'B'],
+    ['Hm', 2, 'C#m'],
+    ['Bm', 1, 'Hm'],
+    ['B7', 4, 'D7'],
+    ['C', 10, 'B'],
+    ['D/H', 3, 'F/D'],
+    ['D/B', 3, 'F/Db'],
+    ['Hm/D', 1, 'Cm/Eb'],
+    ['A7', 2, 'H7'],
+    ['Am', 2, 'Hm'],
+    ['E', 3, 'G'],
+    ['[H7]', 1, '[C7]'],
+    ['F#m', 3, 'Am'],
+    ['F#m', 5, 'Hm'],
+  ];
+  it.each(shifts)('german %s %i -> %s', (symbol, shift, expected) => {
+    expect(transposeChordSymbol(symbol, shift, { notation: 'german' })).toBe(expected);
+  });
+
+  it('keeps English behaviour for the same symbols without the German option', () => {
+    expect(transposeChordSymbol('H', 1)).toBe('C');
+    expect(transposeChordSymbol('B', 1)).toBe('C');
+    expect(transposeChordSymbol('C', -1)).toBe('B');
+    expect(transposeChordSymbol('A', 1)).toBe('Bb');
+  });
+
+  it('honours preferFlats / sharps together with the German notation', () => {
+    expect(transposeChordSymbol('C', 10, { notation: 'german', preferFlats: true })).toBe('B');
+    expect(transposeChordSymbol('C', 10, { notation: 'german', preferFlats: false })).toBe('A#');
+    expect(transposeChordSymbol('C', 11, { notation: 'german', preferFlats: false })).toBe('H');
+    expect(transposeChordSymbol('B', 1, { notation: 'german', preferFlats: false })).toBe('H');
+  });
+
+  it('round-trips in German notation', () => {
+    for (const symbol of ['H', 'B', 'Hm', 'Bm', 'B7', 'H7', 'D/H', 'Am', 'G/H', 'Em7']) {
+      for (let n = 1; n <= 11; n += 1) {
+        const opts = { notation: 'german' } as const;
+        const back = transposeChordSymbol(transposeChordSymbol(symbol, n, opts), -n, opts);
+        expect(back, `${symbol} ${n}`).toBe(symbol);
+      }
+    }
+  });
+
+  it('detectNotation: german if any chord has H as root or bass, else english', () => {
+    expect(detectNotation(['C', 'G', 'Am', 'F'])).toBe('english');
+    expect(detectNotation(['C', 'H7', 'Em'])).toBe('german');
+    expect(detectNotation(['Hm'])).toBe('german');
+    expect(detectNotation(['[Hm7]'])).toBe('german');
+    expect(detectNotation(['D/H'])).toBe('german');
+    expect(detectNotation(['B', 'Bb', 'Bm'])).toBe('english');
+    expect(detectNotation([])).toBe('english');
+    expect(detectNotation(['Hello', 'Verse', 'Am'])).toBe('english');
+    expect(detectNotation(['Hello', 'Hm'])).toBe('german');
+  });
+
+  it('looks up German symbols by their meaning: B in German is B-flat', async () => {
+    const german = await voicingsFor('B', { notation: 'german' });
+    const english = await voicingsFor('B');
+    expect(german.kind === 'exact' && german.voicings).toEqual(GUITAR_CHORDS.Bb.major);
+    expect(english.kind === 'exact' && english.voicings).toEqual(GUITAR_CHORDS.B.major);
+    const h = await voicingsFor('Hm', { notation: 'german' });
+    expect(h.kind === 'exact' && h.voicings).toEqual(GUITAR_CHORDS.B.minor);
+    const hint = await voicingsFor('C/B', { notation: 'german' });
+    expect(hint.kind === 'bass-hint' && hint.hint).toBe('Bass: Bb');
   });
 });

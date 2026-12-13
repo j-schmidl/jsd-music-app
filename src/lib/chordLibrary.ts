@@ -29,14 +29,37 @@ export interface NoteRef {
   pc: number;
 }
 
-function noteFromParts(letter: string, accidental: string): NoteRef {
-  const shift = accidental === '#' || accidental === '♯' ? 1 : accidental ? -1 : 0;
+/**
+ * How the letter B is read: English sheets write B for B natural, German ones write H for B natural
+ * and B for B-flat. H is accepted as B natural in both modes.
+ */
+export type Notation = 'english' | 'german';
+
+/**
+ * null if the letter/accidental pair is no note: Hb (there is no H-flat) and, in German, B#.
+ * German B alone is B-flat; German "Bb" is accepted too (leniently) and means the same.
+ */
+function noteFromParts(letter: string, accidental: string, notation: Notation): NoteRef | null {
+  const sharp = accidental === '#' || accidental === '♯';
+  if (letter === 'H' && accidental && !sharp) return null;
+  if (notation === 'german' && letter === 'B') {
+    if (sharp) return null;
+    return { name: letter + accidental, pc: 10 };
+  }
+  const shift = sharp ? 1 : accidental ? -1 : 0;
   return { name: letter + accidental, pc: (LETTER_PC[letter] + shift + 12) % 12 };
 }
 
-/** The note name with ASCII accidentals and H turned into B (the app speaks English letters). */
-function asciiName(name: string): string {
-  return name.replace('H', 'B').replace('♯', '#').replace('♭', 'b');
+/**
+ * The note name with ASCII accidentals, in the requested notation. English: German "H" -> B and
+ * German "B" (pitch class 10) -> Bb. German: B natural -> H, B-flat -> B. Other names are kept.
+ */
+function displayName(note: NoteRef, notation: Notation): string {
+  const name = note.name.replace('♯', '#').replace('♭', 'b');
+  const isBFamily = name === 'H' || name === 'B' || name === 'Bb';
+  if (!isBFamily) return name;
+  if (notation === 'german') return note.pc === 11 ? 'H' : 'B';
+  return note.pc === 11 ? 'B' : 'Bb';
 }
 
 // ---------------------------------------------------------------------------
@@ -126,7 +149,7 @@ function buildCatalog(): SuffixInfo[] {
     }
   }
   for (const { id, quality, bass } of SLASH_IDS) {
-    const note = noteFromParts(bass[0], bass.slice(1));
+    const note = noteFromParts(bass[0], bass.slice(1), 'english')!;
     const base = out.find((s) => s.id === quality)!;
     out.push({ id, symbol: `${base.symbol}/${bass}`, group: 'slash', quality, bass: note });
   }
@@ -248,12 +271,18 @@ function resolveQuality(text: string): string | null | undefined {
  * Parses ONE chord token such as "Am7", "D/F#", "[Cmaj7]", "(Bb)" or "C(add9)".
  *
  * Returns null if the token is not a chord symbol ("Amen", "Bad", "Chorus", "Dm7xyz", "am").
- * Root letters are upper case A-G (H is accepted as B natural, German style); accidentals can be
- * written # b ♯ ♭. A well-formed chord whose type the database lacks still parses, with
+ * Root letters are upper case A-G or H; accidentals can be written # b ♯ ♭. `notation` (default
+ * "english") decides what a plain B means: B natural in English, B-flat in German, where H is B
+ * natural (English mode takes H as B natural too, leniently). "Hb" is never a note, nor is
+ * "B#" in German mode. A well-formed chord whose type the database lacks still parses, with
  * `quality: null`. Surrounding brackets/parentheses are kept in `open`/`close`. Judging whether
  * a word on a lyrics line is a chord ("A", "Am" in "Am I wrong") is the caller's business.
  */
-export function parseChordSymbol(input: string): ParsedChord | null {
+export function parseChordSymbol(
+  input: string,
+  opts: { notation?: Notation } = {},
+): ParsedChord | null {
+  const notation = opts.notation ?? 'english';
   const token = input.trim();
   if (!token || /\s/.test(token)) return null;
 
@@ -275,13 +304,16 @@ export function parseChordSymbol(input: string): ParsedChord | null {
   if (slash > 0) {
     const bassMatch = NOTE_RE.exec(body.slice(slash + 1));
     if (bassMatch) {
-      bass = noteFromParts(bassMatch[1], bassMatch[2]);
+      bass = noteFromParts(bassMatch[1], bassMatch[2], notation) ?? undefined;
+      if (!bass) return null;
       body = body.slice(0, slash);
     }
   }
 
   const rootMatch = ROOT_RE.exec(body);
   if (!rootMatch) return null;
+  const root = noteFromParts(rootMatch[1], rootMatch[2], notation);
+  if (!root) return null;
   const qualityText = body.slice(rootMatch[0].length);
   const quality = resolveQuality(qualityText);
   if (quality === undefined) return null;
@@ -289,7 +321,7 @@ export function parseChordSymbol(input: string): ParsedChord | null {
   return {
     open,
     close,
-    root: noteFromParts(rootMatch[1], rootMatch[2]),
+    root,
     quality,
     qualityText,
     bass,
@@ -300,14 +332,18 @@ export function parseChordSymbol(input: string): ParsedChord | null {
 // Formatting and transposition
 // ---------------------------------------------------------------------------
 
-/** Canonical display string without brackets: root + catalog symbol + optional "/bass". */
+/**
+ * Canonical display string without brackets: root + catalog symbol + optional "/bass". Notes are
+ * spelled in `notation` (default English: H -> B, German B -> Bb; German: B -> H, Bb -> B).
+ */
 export function formatChordSymbol(
   parsed: Pick<ParsedChord, 'root' | 'quality' | 'qualityText' | 'bass'>,
+  notation: Notation = 'english',
 ): string {
   const symbol =
     parsed.quality === null ? parsed.qualityText : (SUFFIX_BY_ID.get(parsed.quality)?.symbol ?? '');
-  const bass = parsed.bass ? `/${asciiName(parsed.bass.name)}` : '';
-  return `${asciiName(parsed.root.name)}${symbol}${bass}`;
+  const bass = parsed.bass ? `/${displayName(parsed.bass, notation)}` : '';
+  return `${displayName(parsed.root, notation)}${symbol}${bass}`;
 }
 
 export interface TransposeOptions {
@@ -318,6 +354,11 @@ export interface TransposeOptions {
    * but C#, F#. The one exception: a minor chord on pitch class 8 is G#m, not Abm.
    */
   preferFlats?: boolean;
+  /**
+   * Notation of the input and the output (default "english"). German: "B" in the input is B-flat,
+   * and the result writes B natural as H and B-flat as B (A#, with sharps preferred, stays A#).
+   */
+  notation?: Notation;
 }
 
 const MINOR_QUALITIES = /^m(?!aj)/;
@@ -326,8 +367,8 @@ const MINOR_QUALITIES = /^m(?!aj)/;
  * Transposes root and bass by `semitones` (any integer, negative = down). The chord-type text is
  * kept exactly as written ("Fmaj7" +2 -> "Gmaj7", "D/F#" +2 -> "E/G#", "C(add9)" +1 ->
  * "C#(add9)", "H7" +1 -> "C7"), as are surrounding brackets. A shift of 0 (mod 12) returns the
- * input untouched. A token that is not a chord symbol is returned unchanged. The result always
- * uses English letters: H becomes B.
+ * input untouched. A token that is not a chord symbol is returned unchanged. The result uses
+ * English letters (H becomes B) unless `opts.notation` is "german".
  *
  * Accidentals: see TransposeOptions.preferFlats.
  */
@@ -336,13 +377,15 @@ export function transposeChordSymbol(
   semitones: number,
   opts: TransposeOptions = {},
 ): string {
-  const parsed = parseChordSymbol(symbol);
+  const notation = opts.notation ?? 'english';
+  const parsed = parseChordSymbol(symbol, { notation });
   const shift = ((Math.round(semitones) % 12) + 12) % 12;
   if (!parsed || shift === 0) return symbol;
 
   const style = accidentalStyle(parsed, opts.preferFlats);
   const minor = parsed.quality !== null && MINOR_QUALITIES.test(parsed.quality);
-  const spell = (note: NoteRef) => spellPitchClass((note.pc + shift) % 12, style, minor);
+  const spell = (note: NoteRef) =>
+    displayName(spellPitchClass((note.pc + shift) % 12, style, minor), notation);
   const bass = parsed.bass ? `/${spell(parsed.bass)}` : '';
   return `${parsed.open}${spell(parsed.root)}${parsed.qualityText}${bass}${parsed.close}`;
 }
@@ -353,16 +396,35 @@ function accidentalStyle(parsed: ParsedChord, preferFlats: boolean | undefined):
   if (preferFlats !== undefined) return preferFlats ? 'flat' : 'sharp';
   for (const note of [parsed.root, parsed.bass]) {
     if (!note) continue;
+    if (note.name === 'B' && note.pc === 10) return 'flat'; // German B is B-flat
     if (/[b♭]/.test(note.name.slice(1))) return 'flat';
     if (/[#♯]/.test(note.name.slice(1))) return 'sharp';
   }
   return 'conventional';
 }
 
-function spellPitchClass(pc: number, style: AccidentalStyle, minor: boolean): string {
-  if (style === 'flat') return FLAT_NAMES[pc];
-  if (style === 'sharp') return SHARP_NAMES[pc];
-  return minor && pc === 8 ? 'G#' : ROOTS[pc];
+function spellPitchClass(pc: number, style: AccidentalStyle, minor: boolean): NoteRef {
+  const name =
+    style === 'flat'
+      ? FLAT_NAMES[pc]
+      : style === 'sharp'
+        ? SHARP_NAMES[pc]
+        : minor && pc === 8
+          ? 'G#'
+          : ROOTS[pc];
+  return { name, pc };
+}
+
+/**
+ * Guesses the notation of a song from its chord tokens: "german" if any chord has H as its root
+ * or bass (only German sheets write H), otherwise "english". Tokens that are no chords are ignored.
+ */
+export function detectNotation(chordTokens: readonly string[]): Notation {
+  for (const token of chordTokens) {
+    const parsed = parseChordSymbol(token);
+    if (parsed && (parsed.root.name[0] === 'H' || parsed.bass?.name[0] === 'H')) return 'german';
+  }
+  return 'english';
 }
 
 // ---------------------------------------------------------------------------
@@ -419,15 +481,19 @@ function loadData() {
 }
 
 /**
- * Looks up the voicings of a chord symbol. Lazily loads the chord data (own chunk).
+ * Looks up the voicings of a chord symbol (`opts.notation` as for parseChordSymbol). Lazily loads
+ * the chord data (own chunk).
  *
  * - Exact database entry (including slash entries such as C/E): kind "exact".
  * - Slash chord without an entry (C/D, Am7/G): the voicings of the chord without its bass note,
  *   kind "bass-hint", with `hint` such as "Bass: G".
  * - Unknown chord type (C5, C7b13) or not a chord: kind "none" with the reason.
  */
-export async function voicingsFor(symbol: string): Promise<VoicingsResult> {
-  const parsed = parseChordSymbol(symbol);
+export async function voicingsFor(
+  symbol: string,
+  opts: { notation?: Notation } = {},
+): Promise<VoicingsResult> {
+  const parsed = parseChordSymbol(symbol, opts);
   if (!parsed) {
     return {
       kind: 'none',
@@ -472,6 +538,6 @@ export async function voicingsFor(symbol: string): Promise<VoicingsResult> {
     baseSymbol,
     voicings: base,
     bass: parsed.bass,
-    hint: `Bass: ${asciiName(parsed.bass.name)}`,
+    hint: `Bass: ${displayName(parsed.bass, 'english')}`,
   };
 }
