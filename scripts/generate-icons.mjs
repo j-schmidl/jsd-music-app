@@ -35,7 +35,7 @@ const waveSvg = readFileSync(WAVE.file, 'utf8')
   .replace(/stroke-width:\s*3px;/, `stroke-width: ${WAVE.strokeWidth}px;`);
 
 // One self-contained page per icon: jsd wordmark over the Musik wave.
-function iconHtml({ size, maskable, withWave }) {
+function iconHtml({ size, maskable }) {
   const { box } = WAVE;
   const design = { TEXT, maskable, SAFE_RADIUS, LIGHT, ACCENT };
   return `<!doctype html>
@@ -55,7 +55,7 @@ function iconHtml({ size, maskable, withWave }) {
 </head>
 <body>
   <div id="root">
-    <div id="wave">${withWave ? waveSvg : ''}</div>
+    <div id="wave">${waveSvg}</div>
     <svg id="mark" viewBox="0 0 512 512" width="512" height="512"></svg>
   </div>
   <script>
@@ -107,13 +107,13 @@ const targets = [
 
 const browser = await chromium.launch();
 try {
-  for (const { name, size, maskable = false, withWave = true } of targets) {
+  for (const { name, size, maskable = false } of targets) {
     const ctx = await browser.newContext({
       viewport: { width: size, height: size },
       deviceScaleFactor: 1,
     });
     const page = await ctx.newPage();
-    await page.setContent(iconHtml({ size, maskable, withWave }), { waitUntil: 'networkidle' });
+    await page.setContent(iconHtml({ size, maskable }), { waitUntil: 'networkidle' });
     await page.waitForSelector('body[data-ready="1"]');
     await page.screenshot({ path: resolve(OUT_DIR, name), type: 'png', omitBackground: false });
     await ctx.close();
