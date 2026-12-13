@@ -448,6 +448,8 @@ describe('transposeChordSymbol', () => {
 
   it('returns a non-chord and a zero shift unchanged', () => {
     expect(transposeChordSymbol('Chorus', 3)).toBe('Chorus');
+    expect(transposeChordSymbol('C', NaN)).toBe('C');
+    expect(transposeChordSymbol('C', Infinity)).toBe('C');
     expect(transposeChordSymbol('C♯m', 0)).toBe('C♯m');
     expect(transposeChordSymbol('C♯m', 12)).toBe('C♯m');
   });

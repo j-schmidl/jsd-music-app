@@ -367,8 +367,8 @@ const MINOR_QUALITIES = /^m(?!aj)/;
  * Transposes root and bass by `semitones` (any integer, negative = down). The chord-type text is
  * kept exactly as written ("Fmaj7" +2 -> "Gmaj7", "D/F#" +2 -> "E/G#", "C(add9)" +1 ->
  * "C#(add9)", "H7" +1 -> "C7"), as are surrounding brackets. A shift of 0 (mod 12) returns the
- * input untouched. A token that is not a chord symbol is returned unchanged. The result uses
- * English letters (H becomes B) unless `opts.notation` is "german".
+ * input untouched, as does a token that is not a chord symbol or a shift that is not a finite
+ * number. The result uses English letters (H becomes B) unless `opts.notation` is "german".
  *
  * Accidentals: see TransposeOptions.preferFlats.
  */
@@ -380,7 +380,7 @@ export function transposeChordSymbol(
   const notation = opts.notation ?? 'english';
   const parsed = parseChordSymbol(symbol, { notation });
   const shift = ((Math.round(semitones) % 12) + 12) % 12;
-  if (!parsed || shift === 0) return symbol;
+  if (!parsed || !Number.isFinite(shift) || shift === 0) return symbol;
 
   const style = accidentalStyle(parsed, opts.preferFlats);
   const minor = parsed.quality !== null && MINOR_QUALITIES.test(parsed.quality);
