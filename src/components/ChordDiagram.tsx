@@ -43,7 +43,6 @@ export default function ChordDiagram({ voicing, name, size = 'lg' }: Props) {
       role="img"
       aria-label={label}
     >
-      <title>{label}</title>
       {/* fret lines (the first one is the nut when baseFret is 1) */}
       {Array.from({ length: rows }, (_, k) => k + 1).map((r) => (
         <line

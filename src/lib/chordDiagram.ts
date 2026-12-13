@@ -20,7 +20,7 @@ export interface BarreSpan {
   to: number;
 }
 
-export const MIN_FRETS_SHOWN = 4;
+const MIN_FRETS_SHOWN = 4;
 
 const STRING_NAMES = ['tiefe E', 'A', 'D', 'G', 'H', 'hohe E'] as const;
 const FINGER_NAMES = ['', 'Zeigefinger', 'Mittelfinger', 'Ringfinger', 'kleiner Finger'] as const;
