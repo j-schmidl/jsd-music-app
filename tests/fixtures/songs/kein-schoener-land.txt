@@ -1,0 +1,30 @@
+# Kein schöner Land - Text Anton Wilhelm von Zuccalmaglio (1840), Volkslied. Gemeinfrei (public domain).
+# Akkorde für dieses Repository geschrieben. Deutsche Notation: H = B-Dur-Ton, B = b.
+Kapo 2
+Tonart: D
+
+Einleitung: D A D
+
+Strophe 1:
+D            A       D      G
+Kein schöner Land in dieser Zeit
+Hm           E7              A
+als hier das uns're weit und breit,
+D          A
+wo wir uns finden
+Hm         E7
+wohl unter Linden
+A   D
+zur Abendzeit.
+
+Strophe 2:
+D               A      D
+Da haben wir so manche Stund
+Hm       E7           A
+gesessen da in froher Rund
+D         A
+und taten singen
+Hm         E7
+die Lieder klingen
+A  D
+im Eichengrund.

@@ -1,0 +1,27 @@
+# Oh! Susanna - words and melody Stephen Foster (1848). Public domain.
+# Chords and the short tab riff written for this repository. Markup: Ultimate Guitar raw style.
+[Intro]
+[tab]e|-----------0-----------|
+B|-------3-------3-------|
+G|---0-------0-------0---|
+D|-----------------------|
+A|-----------------------|
+E|-3---------------------|[/tab]
+[ch]G[/ch]   |   [ch]D[/ch]   |   [ch]G[/ch]   x2
+
+[Verse]
+  [ch]G[/ch]            [ch]C[/ch]            [ch]D[/ch]           [ch]G[/ch]
+I come from Alabama with my banjo on my knee,
+    [ch]G[/ch]            [ch]C[/ch]         [ch]D[/ch]                [ch]G[/ch]
+I'm going to Louisiana, my true love for to see.
+
+   [ch]G[/ch]                    [ch]C[/ch]               [ch]D[/ch]              [ch]G[/ch]
+It rained all night the day I left, the weather it was dry,
+    [ch]G[/ch]            [ch]C[/ch]               [ch]D[/ch]                  [ch]G[/ch]
+The sun so hot I froze to death; Susanna, don't you cry.
+
+[Chorus]
+[ch]G[/ch]     [ch]D[/ch]      [ch]G[/ch]            [ch]D[/ch]       [ch]G[/ch]
+Oh! Susanna, oh don't you cry for me,
+      [ch]G[/ch]            [ch]D[/ch]            [ch]G[/ch]           [ch]D[/ch]
+For I come from Alabama with my banjo on my knee.

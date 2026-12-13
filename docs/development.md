@@ -40,11 +40,13 @@ Netlify. `.editorconfig` keeps editors aligned with Prettier.
 ## Tests
 
 - **Vitest** for unit tests, co-located as `src/**/*.test.ts`, covering the pure
-  `lib/` layer (`tuning`, `intonation`, `scales`, `chords`, `keyChords`, `chordLibrary`, `tone`,
+  `lib/` layer (`tuning`, `intonation`, `scales`, `chords`, `keyChords`, `chordLibrary`, `songSheet`, `tone`,
   `bpm`, `onset`, `loop`, `timeStretch`, `wav`, `waveform`). The
   onset/bpm tests decode **real WAV excerpts** in `tests/fixtures/audio/`
   (`<bpm>bpm-<timbre>.wav`) and assert detected tempo to within ±3 BPM — the exact
-  algorithm that runs live is the one under test.
+  algorithm that runs live is the one under test. The `songSheet` tests parse
+  **public-domain song sheets** in `tests/fixtures/songs/` (ChordPro, chords over lyrics, UG raw
+  markup, German notation); each fixture names its source in a `#` header.
 - **Playwright** for E2E, under `tests/e2e/`, in Chromium at a `Pixel 7` mobile
   viewport (the project is mobile-first — tests run at mobile dimensions). Covers
   shell, nav, theme default + toggle + persistence, auto/manual mode switching,
