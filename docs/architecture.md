@@ -42,7 +42,7 @@ code be validated directly in unit tests.
 
 `App` is the single stateful root. It holds:
 
-- **Which tab is active** (`stimmen` / `metronom` / `loopstation` / `lernen`) —
+- **Which tab is active** (`stimmen` / `metronom` / `loopstation` / `lernen` / `songs`) —
   switched by `<BottomNav>`. `stimmen` (the tuner) is the landing tab.
 - **Tuner state**: auto/manual mode, guitar/chromatic mode, the selected
   `Tuning`, the user's custom tuning, and the pinned string. It runs the
@@ -52,8 +52,8 @@ code be validated directly in unit tests.
   (`LernenScreen`) that swaps between the learning games.
 
 Each tab renders a feature subtree. The Metronom, Loopstation and Lernen
-features are self-contained — `App` just mounts `<Metronome>` / `<Loopstation>`
-or one of the game components and lets them own their own hooks and state.
+features are self-contained — `App` just mounts `<Metronome>` / `<Loopstation>` /
+`<SongsTab>` or one of the game components and lets them own their own hooks and state.
 
 > Adding a Lernen game: add an entry to `LERNEN_GAMES` and a render branch in
 > `<main>` — no other plumbing needed (see the comment in `App.tsx`).
@@ -171,6 +171,39 @@ Persist:   IndexedDB `musik-loopstation` (lib/loopStorage); WAV via lib/wav
   Both sides count their starts (`genRef`, `micGen`): a start still waiting on
   `getUserMedia` when the tab is left closes the stream it gets. `openMic` also
   closes the stream when a later step fails, such as loading the worklet.
+
+### Songs — Griffe (chord library)
+
+```
+SongsTab (segmented control Songs | Griffe, persisted)
+  ├─ SongsPanel      placeholder for the song list/viewer (a later story replaces it)
+  └─ ChordLibrary    root picker + type picker + search + pager + "Anhören"
+        ├─ ChordDiagram (SVG, size lg)       ← lib/chordDiagram (geometry, aria label)
+        ├─ lib/chordLibrary: parseChordSymbol, entryFor, voicingsFor (lazy data)
+        └─ lib/guitarStrum + lib/tone (strum playback)
+```
+
+- **`<SongsTab>`** — the fifth tab. A `role="tablist"` segmented control switches
+  between "Songs" (`<SongsPanel>`) and "Griffe" (`<ChordLibrary>`); the last
+  segment is stored under `musik-songs-settings` and the tab opens on "Griffe"
+  by default.
+- **`lib/chordLibrary.ts`** — chord-symbol parsing and formatting, the suffix
+  catalog for the pickers and `voicingsFor(symbol)`, which `import()`s
+  `src/data/guitarChords.ts` (generated from chords-db, ~250 kB) on first use, so
+  the data is its own Vite chunk and not part of the entry bundle.
+- **`<ChordLibrary>`** — the chosen chord is one `query` symbol; pickers write it
+  (`entrySymbol`), the search field writes it when the text parses
+  (`parseChordSymbol`, so "H7" reads as B7) or on Enter/blur for the "kein
+  Akkordsymbol" message. Highlights, heading and voicings are derived from it;
+  a `Loaded {query, result}` record gives the loading state without a
+  setState-in-effect. Results: `exact`, `bass-hint` (voicings of the chord
+  without the bass note plus a hint line) or `none` (German message).
+- **`lib/guitarStrum.ts`** — pure: voicing → MIDI in standard tuning
+  (absolute fret = fret + baseFret − 1, muted strings skipped) → Hz. The
+  component plays them with `playFrequency` from `lib/tone`, the first string
+  inside the tap (iOS gesture rule) and the rest on 40 ms timers.
+- **`ChordDiagramVoicing`** (`lib/chordDiagram.ts`) is an alias of the data
+  module's `GuitarVoicing` (type-only import, the data stays lazy).
 
 ### Lernen — music-theory games
 

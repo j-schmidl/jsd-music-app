@@ -1,0 +1,45 @@
+.songs-tab {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.songs-tab__panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Songs / Griffe segmented control (same look as the other pill toggles). */
+.songs-tab__segments {
+  display: flex;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.songs-tab__segment {
+  min-width: 88px;
+  min-height: 44px;
+  padding: 4px 18px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.songs-tab__segment--active {
+  background: var(--musik);
+  color: var(--fund-02);
+}
