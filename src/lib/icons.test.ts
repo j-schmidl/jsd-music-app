@@ -27,9 +27,9 @@ describe('home-screen icons', () => {
     expect({ width, height }).toEqual({ width: size, height: size });
   });
 
-  it('apple-touch-icon has no alpha channel (iOS paints transparency black)', () => {
+  it.each(Object.keys(sizes))('%s has no alpha channel (iOS paints transparency black)', (file) => {
     // PNG colour type 4 = grey+alpha, 6 = RGBA.
-    expect([4, 6]).not.toContain(ihdr('apple-touch-icon.png').colorType);
+    expect([4, 6]).not.toContain(ihdr(file).colorType);
   });
 
   it('every icon link in index.html points at an existing file under public/', () => {
