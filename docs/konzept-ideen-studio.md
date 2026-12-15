@@ -1,6 +1,6 @@
 # Ideen teilen: Messenger, Versionen und Studio
 
-Konzept für die Musik-App. Stand 13.12.2026, Entwurf zur Abstimmung. Das Dokument richtet sich an den Eigentümer der App. Gebaut ist davon noch nichts.
+Konzept für die Musik-App. Stand 15.12.2026, Entwurf zur Abstimmung. Das Dokument richtet sich an den Eigentümer der App. Gebaut ist davon noch nichts.
 
 ## 1. Kurzfassung
 
@@ -18,7 +18,7 @@ Mein Vorschlag in vier Sätzen:
 Fünf Entscheidungen. Schreibst du zu einer nichts, gilt meine Empfehlung.
 
 1. **Eine Unterhaltung je Idee** oder ein einziger Chat für alles? Empfehlung: je Idee. Sonst mischen sich die Versionen verschiedener Ideen.
-2. **Wo in der App?** Empfehlung: Der Reiter „Loopstation“ wird zu „Ideen“. Dort liegen deine Ideenliste und das Studio; die schnelle Loopstation bleibt als Einstieg erhalten.
+2. **Wo in der App?** Empfehlung: Der Reiter „Loopstation“ wird zu „Ideen“. Dort liegen deine Ideenliste und das Studio; die schnelle Loopstation bleibt als Einstieg erhalten. Mit dem neuen Reiter „Songs“ hat die Leiste dann fünf Reiter, ein sechster kommt nicht dazu.
 3. **Reihenfolge der Stufen** (Abschnitt 6). Empfehlung: erst Teilen und Schreiben, dann Benachrichtigungen, dann Abschnitte, Takes, Effekte.
 4. **Benachrichtigungen aufs Handy?** Empfehlung: ja, in Stufe 2. Am iPhone geht das nur, wenn die App auf dem Home-Bildschirm liegt.
 5. **Darf der andere deine Spuren löschen?** Empfehlung: nein. Er schaltet sie stumm und teilt eine neue Version; dein Stand bleibt immer erhalten.
@@ -71,7 +71,7 @@ Jede Anforderung hat eine Kennung, eine Stufe (Muss, Soll, Kann) und eine Herkun
 
 ### 4.1 Messenger und Threads
 
-- **M-1 (Muss, von dir):** Du und dein Kumpel schreiben euch Textnachrichten in der App.
+- **M-1 (Muss, von dir):** Du und dein Kumpel schreiben euch Textnachrichten in der App. Nach der Einladung läuft alles zu euren Ideen dort, getrennt vom privaten Chat.
 - **M-2 (Muss, von dir):** Teilt jemand eine Version, entsteht ein neuer Thread. Die Version steht oben im Thread und lässt sich dort abspielen.
 - **M-3 (Muss, von dir):** Jede Nachricht gehört zum Thread der Version, die beim Senden die neueste ist.
 - **M-4 (Muss, von dir):** Der neueste Thread ist ausgeklappt, ältere sind eingeklappt.
@@ -136,7 +136,7 @@ Jede Anforderung hat eine Kennung, eine Stufe (Muss, Soll, Kann) und eine Herkun
 ### 4.7 Konten, Einladung, Rechte
 
 - **K-1 (Muss, von dir):** Jeder hat ein eigenes Konto und meldet sich an.
-- **K-2 (Muss, ergänzt):** Konten entstehen nur über deine Einladung. Fremde können sich nicht anmelden.
+- **K-2 (Muss, von dir):** Konten entstehen nur über deine Einladung. Den Einladungslink schickst du selbst, etwa per WhatsApp. Fremde können sich nicht anmelden.
 - **K-3 (Muss, ergänzt):** Eine Idee sehen nur ihre Mitglieder. Niemand sonst kann sie lesen, hören oder ändern.
 - **K-4 (Muss, ergänzt):** Jedes Mitglied darf hören, schreiben und Versionen teilen.
 - **K-5 (Muss, ergänzt):** Löschen darf nur der Besitzer der Idee, und zwar die ganze Idee. Einzelne Versionen bleiben stehen, solange die Idee lebt.
@@ -289,7 +289,7 @@ Zum bisherigen Plan „Loop verlängern“ (×2, ×4, ×8): Er ist der schnelle 
 
 ### 5.6 Server
 
-Ich baue auf dem Plan für Konten und gemeinsame Projekte auf. Der Ort steht noch zur Entscheidung; der Plan empfiehlt dein AWS-Konto.
+Ich baue auf dem Plan für Konten und gemeinsame Projekte auf. Der Server liegt in deinem AWS-Konto in Frankfurt; das hast du am 14.12.2026 entschieden.
 
 - **Anmeldung:** E-Mail und Passwort, Konten nur per Einladung. Nur du stellst Einladungen aus, die ein Konto anlegen; sie gelten einmal und sieben Tage.
 - **Schnittstelle:** eine kleine API, die bei jeder Anfrage prüft, ob du Mitglied der Idee bist.
@@ -346,7 +346,7 @@ Anmerkungen zur Reihenfolge:
 
 Verhältnis zu dem, was schon läuft:
 
-- **Konten und gemeinsame Projekte:** Dieser Plan wird zu Stufe 1, mit dem geänderten Datenmodell aus 5.6. Die Frage nach dem Ort des Servers bleibt dieselbe.
+- **Konten und gemeinsame Projekte:** Dieser Plan wird zu Stufe 1, mit dem geänderten Datenmodell aus 5.6. Der Ort des Servers ist entschieden: dein AWS-Konto.
 - **Griffe und Songs:** unabhängig davon, kann parallel laufen.
 - **Umzug nach aiandi.de:** Für Stufe 1 muss aiandi.de drei Serveradressen freigeben und seinen Datenschutzabsatz erweitern. Das eine ist dort angefragt, das andere kläre ich, sobald du dem Konzept zustimmst.
 
