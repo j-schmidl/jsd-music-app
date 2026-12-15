@@ -8,9 +8,9 @@
  * (12 keys, 63 suffixes). The `midi` arrays of the source are left out.
  *
  * Checked: every voicing sounds only tones of its chord, with the root (for a slash chord the
- * bass is the lowest note). 44 source voicings failed that and are left out (the
+ * bass is the lowest note). 91 source voicings failed that and are left out (the
  * EXCLUDED table of the script lists each with its reason); 8 voicings were derived
- * for entries that lost all of theirs. This file holds 2033 voicings in 529 entries.
+ * for entries that lost all of theirs. This file holds 1986 voicings in 529 entries.
  * Derived (#n = position in this file's list; the source is the neighbouring key's entry, #n = source position):
  *   C# 11 #0: C 11 #0 moved one fret up
  *   C# 11 #1: C 11 #1 moved one fret up
@@ -20,7 +20,7 @@
  *   E madd9 #1: Eb madd9 #1 moved one fret up
  *   E madd9 #2: Eb madd9 #2 moved one fret up
  *   E madd9 #3: Eb madd9 #3 moved one fret up
- * Entries with no voicing: none.
+ * Entries with no voicing: C alt, C# alt, D alt, Eb alt, E alt, F alt, F# alt, G alt, Ab alt, A alt, Bb alt, B alt.
  *
  * MIT License
  *
@@ -369,18 +369,7 @@ export const GUITAR_CHORDS: Record<GuitarKey, Partial<Record<GuitarSuffix, Guita
         capo: true,
       },
     ],
-    alt: [
-      {
-        frets: [-1, 2, 1, 4, 4, 1],
-        fingers: [0, 2, 1, 3, 4, 1],
-        baseFret: 2,
-        barres: [1],
-        capo: true,
-      },
-      { frets: [-1, 1, 2, 3, 3, 0], fingers: [0, 1, 2, 3, 4, 0], baseFret: 3, barres: [] },
-      { frets: [-1, -1, 4, 3, 1, 2], fingers: [0, 0, 4, 3, 1, 2], baseFret: 7, barres: [] },
-      { frets: [-1, -1, 1, 2, 4, 3], fingers: [0, 0, 1, 2, 4, 3], baseFret: 10, barres: [] },
-    ],
+    alt: [],
     aug: [
       { frets: [-1, 3, 2, 1, 1, -1], fingers: [0, 3, 2, 1, 1, 0], baseFret: 1, barres: [1] },
       { frets: [-1, 1, 4, 3, 3, -1], fingers: [0, 1, 4, 2, 3, 0], baseFret: 3, barres: [] },
@@ -1039,12 +1028,7 @@ export const GUITAR_CHORDS: Record<GuitarKey, Partial<Record<GuitarSuffix, Guita
         capo: true,
       },
     ],
-    alt: [
-      { frets: [-1, 4, 3, 0, 2, 1], fingers: [0, 4, 3, 0, 2, 1], baseFret: 1, barres: [] },
-      { frets: [-1, 2, 3, 0, 4, 1], fingers: [0, 2, 3, 0, 4, 1], baseFret: 3, barres: [] },
-      { frets: [-1, 1, 2, 3, 3, -1], fingers: [0, 1, 2, 3, 4, 0], baseFret: 4, barres: [] },
-      { frets: [-1, -1, 4, 3, 1, 2], fingers: [0, 0, 4, 3, 1, 2], baseFret: 8, barres: [] },
-    ],
+    alt: [],
     aug: [
       {
         frets: [4, 3, 2, 1, 1, -1],
@@ -1695,12 +1679,7 @@ export const GUITAR_CHORDS: Record<GuitarKey, Partial<Record<GuitarSuffix, Guita
         capo: true,
       },
     ],
-    alt: [
-      { frets: [-1, -1, 0, 1, 3, 2], fingers: [0, 0, 0, 1, 3, 2], baseFret: 1, barres: [] },
-      { frets: [-1, 3, 2, -1, 1, 2], fingers: [0, 4, 2, 0, 1, 3], baseFret: 3, barres: [] },
-      { frets: [-1, 1, 2, 3, 3, -1], fingers: [0, 1, 2, 3, 4, 0], baseFret: 5, barres: [] },
-      { frets: [-1, 3, 0, 3, 1, 2], fingers: [0, 3, 0, 4, 1, 2], baseFret: 9, barres: [] },
-    ],
+    alt: [],
     aug: [
       { frets: [-1, -1, 0, 3, 3, 2], fingers: [0, 0, 0, 2, 3, 1], baseFret: 1, barres: [] },
       { frets: [-1, 3, 2, 1, 1, -1], fingers: [0, 3, 2, 1, 1, 0], baseFret: 3, barres: [1] },
@@ -2329,18 +2308,7 @@ export const GUITAR_CHORDS: Record<GuitarKey, Partial<Record<GuitarSuffix, Guita
         capo: true,
       },
     ],
-    alt: [
-      { frets: [-1, -1, 1, 2, 4, 3], fingers: [0, 0, 1, 2, 4, 3], baseFret: 1, barres: [] },
-      { frets: [-1, 3, 2, 0, 1, 2], fingers: [0, 4, 2, 0, 1, 3], baseFret: 4, barres: [] },
-      { frets: [-1, 1, 2, 0, 3, -1], fingers: [0, 1, 2, 0, 3, 0], baseFret: 6, barres: [] },
-      {
-        frets: [2, 1, -1, 3, 1, 2],
-        fingers: [2, 1, 0, 4, 1, 3],
-        baseFret: 10,
-        barres: [1],
-        capo: true,
-      },
-    ],
+    alt: [],
     aug: [
       { frets: [-1, -1, 3, 2, 2, 1], fingers: [0, 0, 4, 2, 3, 1], baseFret: 3, barres: [] },
       {
@@ -2949,12 +2917,7 @@ export const GUITAR_CHORDS: Record<GuitarKey, Partial<Record<GuitarSuffix, Guita
         capo: true,
       },
     ],
-    alt: [
-      { frets: [0, 1, 2, 1, -1, -1], fingers: [0, 1, 3, 2, 0, 0], baseFret: 1, barres: [] },
-      { frets: [-1, -1, 1, 2, 4, 3], fingers: [0, 0, 1, 2, 4, 3], baseFret: 2, barres: [] },
-      { frets: [0, 3, 2, -1, 1, 2], fingers: [0, 4, 2, 0, 1, 3], baseFret: 5, barres: [] },
-      { frets: [0, 1, 2, 3, 3, 0], fingers: [0, 1, 2, 3, 4, 0], baseFret: 7, barres: [] },
-    ],
+    alt: [],
     aug: [
       { frets: [0, 3, 2, 1, 1, 0], fingers: [0, 4, 3, 1, 2, 0], baseFret: 1, barres: [] },
       {
@@ -3650,18 +3613,7 @@ export const GUITAR_CHORDS: Record<GuitarKey, Partial<Record<GuitarSuffix, Guita
         capo: true,
       },
     ],
-    alt: [
-      { frets: [1, 2, 3, 2, 0, -1], fingers: [1, 2, 4, 3, 0, 0], baseFret: 1, barres: [] },
-      { frets: [-1, -1, 1, 2, 0, 3], fingers: [0, 0, 1, 2, 0, 3], baseFret: 3, barres: [] },
-      { frets: [-1, 1, 2, 3, 3, -1], fingers: [0, 1, 2, 3, 4, 0], baseFret: 8, barres: [] },
-      {
-        frets: [2, 1, -1, 3, 1, 2],
-        fingers: [2, 1, 0, 4, 1, 3],
-        baseFret: 12,
-        barres: [1],
-        capo: true,
-      },
-    ],
+    alt: [],
     aug: [
       { frets: [-1, -1, 3, 2, 2, 1], fingers: [0, 0, 4, 2, 3, 1], baseFret: 1, barres: [] },
       {
@@ -4392,17 +4344,7 @@ export const GUITAR_CHORDS: Record<GuitarKey, Partial<Record<GuitarSuffix, Guita
         capo: true,
       },
     ],
-    alt: [
-      { frets: [-1, -1, 4, 3, 1, 2], fingers: [0, 0, 4, 3, 1, 2], baseFret: 1, barres: [] },
-      {
-        frets: [2, 3, 4, 3, -1, 2],
-        fingers: [1, 2, 4, 3, 0, 1],
-        baseFret: 1,
-        barres: [2],
-        capo: true,
-      },
-      { frets: [-1, -1, 1, 2, 4, 3], fingers: [0, 0, 1, 2, 4, 3], baseFret: 4, barres: [] },
-    ],
+    alt: [],
     aug: [
       { frets: [-1, -1, 4, 3, 3, 2], fingers: [0, 0, 4, 2, 3, 1], baseFret: 1, barres: [] },
       {
@@ -5136,12 +5078,7 @@ export const GUITAR_CHORDS: Record<GuitarKey, Partial<Record<GuitarSuffix, Guita
         capo: true,
       },
     ],
-    alt: [
-      { frets: [3, 2, -1, 0, 2, 3], fingers: [3, 1, 0, 0, 2, 4], baseFret: 1, barres: [] },
-      { frets: [-1, -1, 1, 2, 0, 3], fingers: [0, 0, 1, 2, 0, 3], baseFret: 5, barres: [] },
-      { frets: [-1, 2, 1, 0, 0, 1], fingers: [0, 3, 1, 0, 0, 2], baseFret: 9, barres: [] },
-      { frets: [-1, 1, 2, 3, 3, -1], fingers: [0, 1, 2, 3, 4, 0], baseFret: 10, barres: [] },
-    ],
+    alt: [],
     aug: [
       { frets: [3, 2, 1, 0, 0, -1], fingers: [3, 2, 1, 0, 0, 0], baseFret: 1, barres: [] },
       { frets: [1, -1, 3, 2, 2, -1], fingers: [1, 0, 4, 2, 3, 0], baseFret: 3, barres: [] },
@@ -5898,18 +5835,7 @@ export const GUITAR_CHORDS: Record<GuitarKey, Partial<Record<GuitarSuffix, Guita
         capo: true,
       },
     ],
-    alt: [
-      { frets: [-1, -1, 4, 3, 1, 2], fingers: [0, 0, 4, 3, 1, 2], baseFret: 3, barres: [] },
-      { frets: [-1, -1, 1, 2, 4, 3], fingers: [0, 0, 1, 2, 4, 3], baseFret: 6, barres: [] },
-      {
-        frets: [-1, 2, 1, 4, 4, 1],
-        fingers: [0, 2, 1, 4, 4, 1],
-        baseFret: 10,
-        barres: [1, 4],
-        capo: true,
-      },
-      { frets: [-1, 1, 2, 3, 3, -1], fingers: [0, 1, 2, 3, 4, 0], baseFret: 11, barres: [] },
-    ],
+    alt: [],
     aug: [
       {
         frets: [4, 3, 2, 1, 1, -1],
@@ -6616,12 +6542,7 @@ export const GUITAR_CHORDS: Record<GuitarKey, Partial<Record<GuitarSuffix, Guita
         capo: true,
       },
     ],
-    alt: [
-      { frets: [-1, 0, 1, 2, 2, -1], fingers: [0, 0, 1, 2, 3, 0], baseFret: 1, barres: [] },
-      { frets: [-1, 0, 4, 3, 1, 2], fingers: [0, 0, 4, 3, 1, 2], baseFret: 4, barres: [] },
-      { frets: [-1, 0, 4, 1, 3, 2], fingers: [0, 0, 4, 1, 3, 2], baseFret: 8, barres: [] },
-      { frets: [-1, 1, 2, 3, 3, -1], fingers: [0, 1, 2, 3, 4, 0], baseFret: 12, barres: [] },
-    ],
+    alt: [],
     aug: [
       { frets: [-1, 0, 3, 2, 2, 1], fingers: [0, 0, 4, 2, 3, 1], baseFret: 1, barres: [] },
       {
@@ -7342,12 +7263,7 @@ export const GUITAR_CHORDS: Record<GuitarKey, Partial<Record<GuitarSuffix, Guita
       },
       { frets: [-1, -1, 1, 3, 2, 4], fingers: [0, 0, 1, 3, 2, 4], baseFret: 8, barres: [] },
     ],
-    alt: [
-      { frets: [-1, 1, 2, 3, 3, 0], fingers: [0, 1, 2, 3, 4, 0], baseFret: 1, barres: [] },
-      { frets: [2, 3, 0, 3, 1, 0], fingers: [2, 3, 0, 4, 1, 0], baseFret: 5, barres: [] },
-      { frets: [1, 2, 0, 2, -1, 1], fingers: [1, 3, 0, 4, 0, 2], baseFret: 6, barres: [] },
-      { frets: [-1, -1, 1, 2, 4, 3], fingers: [0, 0, 1, 2, 4, 3], baseFret: 8, barres: [] },
-    ],
+    alt: [],
     aug: [
       { frets: [-1, 1, 4, 3, 3, -1], fingers: [0, 1, 4, 2, 3, 0], baseFret: 1, barres: [] },
       {
@@ -8123,12 +8039,7 @@ export const GUITAR_CHORDS: Record<GuitarKey, Partial<Record<GuitarSuffix, Guita
         capo: true,
       },
     ],
-    alt: [
-      { frets: [-1, 2, 3, 4, 4, -1], fingers: [0, 1, 2, 3, 4, 0], baseFret: 1, barres: [] },
-      { frets: [-1, -1, 4, 3, 1, 2], fingers: [0, 0, 4, 3, 1, 2], baseFret: 6, barres: [] },
-      { frets: [1, 2, 3, 2, 0, -1], fingers: [1, 2, 4, 3, 0, 0], baseFret: 7, barres: [] },
-      { frets: [-1, -1, 1, 2, 0, 3], fingers: [0, 0, 1, 2, 0, 3], baseFret: 9, barres: [] },
-    ],
+    alt: [],
     aug: [
       { frets: [-1, 2, 1, 0, 0, -1], fingers: [0, 2, 1, 0, 0, 0], baseFret: 1, barres: [] },
       { frets: [-1, -1, 3, 2, 2, 1], fingers: [0, 0, 4, 2, 3, 1], baseFret: 3, barres: [] },

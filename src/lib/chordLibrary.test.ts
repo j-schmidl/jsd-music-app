@@ -17,6 +17,7 @@ import {
   formatChordSymbol,
   parseChordSymbol,
   transposeChordSymbol,
+  suffixesWithVoicings,
   voicingsFor,
 } from './chordLibrary';
 
@@ -41,8 +42,8 @@ describe('chord data module', () => {
       (sum, { key, suffix }) => sum + GUITAR_CHORDS[key][suffix]!.length,
       0,
     );
-    // 2069 in the source package, minus the excluded voicings, plus the derived ones.
-    expect(voicings).toBe(2033);
+    // 2069 in the source package, minus 91 excluded voicings, plus 8 derived ones.
+    expect(voicings).toBe(1986);
   });
 
   it('keeps the voicing shape of the database: 6 strings, no midi', () => {
@@ -597,12 +598,44 @@ describe('voicingsFor', () => {
     expect(word.kind === 'none' && word.reason).toBe('not-a-chord');
   });
 
-  it('has voicings for every entry symbol of the database', async () => {
+  it('has voicings for every entry symbol of the database, except the entries left empty', async () => {
     for (const { key, suffix } of ENTRIES) {
       const result = await voicingsFor(entrySymbol(ROOTS.indexOf(key), suffix));
-      expect(result.kind).toBe('exact');
-      expect(result.kind === 'exact' && result.voicings).toEqual(GUITAR_CHORDS[key][suffix]);
+      if (GUITAR_CHORDS[key][suffix]!.length === 0) {
+        expect(result.kind, `${key} ${suffix}`).toBe('none');
+      } else {
+        expect(result.kind, `${key} ${suffix}`).toBe('exact');
+        expect(result.kind === 'exact' && result.voicings).toEqual(GUITAR_CHORDS[key][suffix]);
+      }
     }
+  });
+
+  it('leaves exactly the alt entries empty: the source has no altered dominant in it', async () => {
+    const empty = ENTRIES.filter(({ key, suffix }) => GUITAR_CHORDS[key][suffix]!.length === 0);
+    expect(empty.map(({ suffix }) => suffix)).toEqual(Array(12).fill('alt'));
+    const result = await voicingsFor('C7alt');
+    expect(result).toMatchObject({ kind: 'none', reason: 'no-voicing', symbol: 'C7alt' });
+    expect(result.kind === 'none' && result.message).toBe(
+      'Für C7alt gibt es keinen geprüften Griff.',
+    );
+  });
+});
+
+describe('suffixesWithVoicings (the chips a picker offers)', () => {
+  it('offers every type that has voicings and hides alt, for all 12 roots', async () => {
+    for (const root of ROOTS) {
+      const ids = await suffixesWithVoicings(ROOTS.indexOf(root));
+      expect(ids.has('alt'), root).toBe(false);
+      expect(ids.size, root).toBe(SUFFIX_CATALOG.length - 1);
+      for (const id of ['major', 'minor', '7', '7b5', 'madd9', '11'])
+        expect(ids.has(id)).toBe(true);
+    }
+  });
+
+  it('keeps slash chips that fall back to the chord without its bass', async () => {
+    // The data has no "/G#" entry for D; the lookup still answers with a bass hint.
+    const ids = await suffixesWithVoicings(ROOTS.indexOf('D'));
+    expect(ids.has('/G#')).toBe(true);
   });
 });
 

@@ -7,6 +7,7 @@ import {
   entrySymbol,
   formatChordSymbol,
   parseChordSymbol,
+  suffixesWithVoicings,
   voicingsFor,
   type GuitarVoicing,
   type VoicingsResult,
@@ -31,6 +32,7 @@ export function ChordLibrary() {
   const [search, setSearch] = useState('');
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [pager, setPager] = useState({ query: DEFAULT_CHORD, index: 0 });
+  const [available, setAvailable] = useState<{ rootPc: number; ids: Set<string> } | null>(null);
   const strumTimers = useRef<number[]>([]);
 
   const parsed = useMemo(() => parseChordSymbol(query), [query]);
@@ -50,6 +52,21 @@ export function ChordLibrary() {
       cancelled = true;
     };
   }, [query]);
+
+  // Chips of types without any voicing for this root are hidden. Until the data has loaded (or if
+  // it cannot) every chip is shown.
+  const chipRootPc = rootPc ?? 0;
+  useEffect(() => {
+    let cancelled = false;
+    suffixesWithVoicings(chipRootPc).then(
+      (ids) => !cancelled && setAvailable({ rootPc: chipRootPc, ids }),
+      () => !cancelled && setAvailable(null),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [chipRootPc]);
+  const offered = (id: string) => available?.rootPc !== chipRootPc || available.ids.has(id);
 
   const stopStrum = () => {
     strumTimers.current.forEach((id) => window.clearTimeout(id));
@@ -217,31 +234,35 @@ export function ChordLibrary() {
       </div>
 
       <div className="chord-library__types">
-        {SUFFIX_GROUPS.map((group) => (
-          <div
-            key={group.id}
-            role="group"
-            aria-label={group.label}
-            className="chord-library__group"
-          >
-            <h3 className="chord-library__group-title">{group.label}</h3>
-            <div className="chord-library__group-chips">
-              {SUFFIX_CATALOG.filter((s) => s.group === group.id).map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={`chord-library__chip${suffixId === s.id ? ' chord-library__chip--active' : ''}`}
-                  aria-pressed={suffixId === s.id}
-                  data-testid={`chord-suffix-${s.id}`}
-                  onClick={() => pickSuffix(s.id)}
-                >
-                  {ROOTS[rootPc ?? 0]}
-                  {s.symbol}
-                </button>
-              ))}
+        {SUFFIX_GROUPS.map((group) => {
+          const chips = SUFFIX_CATALOG.filter((s) => s.group === group.id && offered(s.id));
+          if (chips.length === 0) return null;
+          return (
+            <div
+              key={group.id}
+              role="group"
+              aria-label={group.label}
+              className="chord-library__group"
+            >
+              <h3 className="chord-library__group-title">{group.label}</h3>
+              <div className="chord-library__group-chips">
+                {chips.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={`chord-library__chip${suffixId === s.id ? ' chord-library__chip--active' : ''}`}
+                    aria-pressed={suffixId === s.id}
+                    data-testid={`chord-suffix-${s.id}`}
+                    onClick={() => pickSuffix(s.id)}
+                  >
+                    {ROOTS[chipRootPc]}
+                    {s.symbol}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <p className="chord-library__credit">Griffdaten: chords-db von David Rubert (MIT-Lizenz)</p>

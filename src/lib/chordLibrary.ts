@@ -558,3 +558,18 @@ export async function voicingsFor(
     hint: `Bass: ${displayName(parsed.bass, 'english')}`,
   };
 }
+
+/**
+ * The catalog suffix ids a picker may offer for this root: those for which voicingsFor has
+ * something to show (an entry the build left empty, such as every "alt", is not among them; a
+ * slash chord without an entry of its own still is, it shows the chord without its bass note).
+ */
+export async function suffixesWithVoicings(rootPc: number): Promise<Set<string>> {
+  const results = await Promise.all(
+    SUFFIX_CATALOG.map(async ({ id }) => ({
+      id,
+      result: await voicingsFor(entrySymbol(rootPc, id)),
+    })),
+  );
+  return new Set(results.filter(({ result }) => result.kind !== 'none').map(({ id }) => id));
+}

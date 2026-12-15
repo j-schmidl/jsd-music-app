@@ -52,6 +52,22 @@ test.describe('Songs — Griffe', () => {
     await expect(page.getByTestId('chord-pager')).toHaveText(/^1 \/ \d+$/);
   });
 
+  test('hides the type chip that has no voicing for the root, and says so when it is typed', async ({
+    page,
+  }) => {
+    await openGriffe(page);
+    await expect(page.getByTestId('chord-suffix-7b5')).toBeVisible();
+    await expect(page.getByTestId('chord-suffix-alt')).toHaveCount(0);
+    await page.getByTestId('chord-root-F#').click();
+    await expect(page.getByTestId('chord-suffix-alt')).toHaveCount(0);
+
+    await page.getByTestId('chord-search').fill('C7alt');
+    await expect(page.getByTestId('chord-message')).toHaveText(
+      'Für C7alt gibt es keinen geprüften Griff.',
+    );
+    await expect(page.getByTestId('chord-diagram')).toHaveCount(0);
+  });
+
   test('searching F#m7 selects root and type', async ({ page }) => {
     await openGriffe(page);
     await page.getByTestId('chord-search').fill('F#m7');

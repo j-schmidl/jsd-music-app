@@ -78,6 +78,24 @@ describe('analyzeVoicing', () => {
   });
 });
 
+describe('alt is an altered dominant: the b7 must sound', () => {
+  it('rejects the b5 triad the upstream data holds under alt (C E F#)', () => {
+    const a = analyzeVoicing(0, 'alt', { frets: [-1, 2, 1, 4, 4, 1], baseFret: 2 });
+    expect(names(a.sounding)).toBe('C,E,F#');
+    expect(a.foreign).toEqual([]);
+    expect(a.lacking).toEqual([10]);
+  });
+
+  it('accepts C E Bb F# (3rd, b7 and b5) and calls the natural 5th foreign', () => {
+    const altered = analyzeVoicing(0, 'alt', { frets: [-1, 3, 4, 3, 5, -1], baseFret: 1 });
+    expect(names(altered.sounding)).toBe('C,E,F#,Bb');
+    expect(altered.foreign).toEqual([]);
+    expect(altered.lacking).toEqual([]);
+    const withFifth = analyzeVoicing(0, 'alt', { frets: [-1, 3, 4, 3, 5, 3], baseFret: 1 });
+    expect(names(withFifth.foreign)).toBe('G');
+  });
+});
+
 describe('every voicing of the chord data sounds the chord it is named after', () => {
   const all = GUITAR_KEYS.flatMap((key) =>
     (Object.keys(GUITAR_CHORDS[key]) as GuitarSuffix[]).flatMap((suffix) =>
@@ -95,7 +113,7 @@ describe('every voicing of the chord data sounds the chord it is named after', (
     });
 
   it('covers every voicing of the module', () => {
-    expect(all.length).toBeGreaterThan(2000);
+    expect(all.length).toBeGreaterThan(1900);
   });
 
   it('has no sounding tone outside the chord', () => {

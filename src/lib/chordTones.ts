@@ -67,12 +67,11 @@ const spec = (tones: string, omittable = ''): ToneSpec => ({
  *
  * - 9#11 may leave out the 9th: it is a colour tone and the major 3rd, #11 and b7 carry the sound;
  *   25 of the database's 48 9#11 voicings drop it. The #11 itself must sound.
- * - `alt` is the altered dominant. Root and major 3rd must sound; the altered tones b9, #9, b5
- *   (= #11) and #5 (= b13) are allowed but each optional, and so is the b7: the database's alt
- *   entries are b5 triads (47 of 48 voicings sound only root, 3rd and b5), so requiring the 7th
- *   would reject the whole entry (an open question, see the story report). The natural 5th, natural
- *   9th, 11th and 13th are NOT part of it (they are what "altered" replaces), so a voicing with
- *   one of them counts as foreign.
+ * - `alt` is the altered dominant. Root, major 3rd and minor 7th must sound; the altered tones b9,
+ *   #9, b5 (= #11) and #5 (= b13) are allowed but each optional. The natural 5th, natural 9th, 11th
+ *   and 13th are NOT part of it (they are what "altered" replaces), so a voicing with one of them
+ *   counts as foreign. Without the b7 a voicing is only a triad with a b5. (The upstream database
+ *   holds nothing but such triads under `alt`; see EXCLUDED in scripts/build-chord-data.mjs.)
  * - A natural 5th next to an altered 5th (b5, #5) is foreign: a diminished, augmented or b5 chord
  *   with the plain 5th sounding is another chord (a 7#11 or maj7#11, or just a major triad).
  */
@@ -113,7 +112,7 @@ const QUALITY_TONES: Readonly<Record<string, ToneSpec>> = {
   '7b9': spec('1 3 5 b7 b9', '5'),
   '7#9': spec('1 3 5 b7 #9', '5'),
   '9#11': spec('1 3 5 b7 9 #11', '5 9'),
-  alt: spec('1 3 b9 #9 b5 #5 b7', 'b9 #9 b5 #5 b7'),
+  alt: spec('1 3 b9 #9 b5 #5 b7', 'b9 #9 b5 #5'),
   maj7b5: spec('1 3 b5 7'),
   'maj7#5': spec('1 3 #5 7'),
   mmaj7b5: spec('1 b3 b5 7'),
