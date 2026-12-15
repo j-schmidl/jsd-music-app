@@ -190,8 +190,15 @@ ChordVariations (build → quiz → done, C major only)
 - **`lib/keyChords.ts`** — the diatonic chords of a key: `diatonicChords(tonic,
 mode)` stacks thirds from the major / natural-minor scale into the seven
   Stufenakkorde (degree, roman numeral, function, key-correct spelling), plus a
-  few common progressions. Rendered by `<KeyChords>` ("Akkorde nach Tonart"),
-  which persists its key under `musik-keychords-settings`.
+  few common progressions. Two more views of the same degrees, chosen by the
+  `KeyVariant` toggle (Dreiklänge | Septakkorde | sus) via `chordsForVariant`:
+  `diatonicSevenths` (Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7; the m7b5 type is local
+  to the file) and `diatonicSus` (sus2/sus4 per degree, derived from the scale
+  and kept only if every note is in the key — out-of-key sus chords are omitted,
+  so a degree can have 0–2). Progressions follow Septakkorde and stay on triads
+  for sus. Rendered by `<KeyChords>` ("Akkorde nach Tonart"), which persists
+  `{ mode, tonic, variant }` under `musik-keychords-settings`; `parseKeySettings`
+  loads older settings without `variant` as Dreiklänge.
 - **`lib/chordVariations.ts`** — content and helpers for "Akkord-Varianten": the
   seven build steps as data (`BUILD_STEPS`: Dm, G, Dsus4, Dsus2, Dm7, D7sus4, G7),
   the selection helpers (`toggleNote`, `degreeChips`, `describeSelection`,

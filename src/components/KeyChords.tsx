@@ -2,12 +2,16 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   COMMON_PROGRESSIONS,
   KEY_MODES,
+  KEY_VARIANTS,
+  chordsForVariant,
   describeProgression,
-  diatonicChords,
   keyLabel,
   keysFor,
+  parseKeySettings,
   type DiatonicChord,
   type KeyMode,
+  type KeySettings,
+  type KeyVariant,
 } from '../lib/keyChords';
 import { playNote, octaveAbove } from '../lib/tone';
 import './KeyChords.css';
@@ -19,26 +23,38 @@ import './KeyChords.css';
 const STORAGE_KEY = 'musik-keychords-settings';
 const CHORD_GAP_MS = 750;
 
-type Settings = { mode: KeyMode; tonic: string };
+type Settings = KeySettings;
 
 function loadSettings(): Settings {
-  const fallback: Settings = { mode: 'major', tonic: 'C' };
-  if (typeof window === 'undefined') return fallback;
+  if (typeof window === 'undefined') return parseKeySettings(null);
   try {
-    const parsed = JSON.parse(
-      window.localStorage.getItem(STORAGE_KEY) ?? 'null',
-    ) as Partial<Settings> | null;
-    if (!parsed) return fallback;
-    const mode = parsed.mode === 'minor' ? 'minor' : 'major';
-    const tonic =
-      typeof parsed.tonic === 'string' && keysFor(mode).includes(parsed.tonic)
-        ? parsed.tonic
-        : keysFor(mode)[0];
-    return { mode, tonic };
+    return parseKeySettings(window.localStorage.getItem(STORAGE_KEY));
   } catch {
-    return fallback;
+    return parseKeySettings(null);
   }
 }
+
+// The explanatory "Das Muster" line per mode and variant.
+const PATTERN: Record<KeyVariant, Record<KeyMode, string>> = {
+  triads: {
+    major:
+      'gilt in jeder Dur-Tonart: Dur – Moll – Moll – Dur – Dur – Moll – vermindert. Die Hauptakkorde sind die Stufen 1, 4 und 5.',
+    minor:
+      'gilt in jeder (natürlichen) Moll-Tonart: Moll – vermindert – Dur – Moll – Moll – Dur – Dur. Die Hauptakkorde sind die Stufen 1, 4 und 5.',
+  },
+  sevenths: {
+    major:
+      'gilt in jeder Dur-Tonart: maj7 – m7 – m7 – maj7 – 7 – m7 – m7b5. Nur die Stufe 5 trägt die Dominantsept, sie zieht am stärksten zurück zur Tonika.',
+    minor:
+      'gilt in jeder (natürlichen) Moll-Tonart: m7 – m7b5 – maj7 – m7 – m7 – maj7 – 7. Die Dominantsept steckt hier auf Stufe 7.',
+  },
+  sus: {
+    major:
+      'Bei sus ersetzt die 2 (sus2) oder die 4 (sus4) die Terz. Nur Akkorde, deren Töne alle in der Tonart liegen, werden gezeigt: sus2 ist heller und luftiger, sus4 klingt offen und hängend und will zurück zum Dur-Akkord.',
+    minor:
+      'Bei sus ersetzt die 2 (sus2) oder die 4 (sus4) die Terz. Nur Akkorde, deren Töne alle in der Tonart liegen, werden gezeigt: sus2 ist heller und luftiger, sus4 klingt offen und hängend und will zurück zum Akkord auf derselben Stufe.',
+  },
+};
 
 // Strums a chord: every tone, low to high, a few ms apart.
 function playChord(chord: DiatonicChord) {
@@ -50,7 +66,7 @@ function playChord(chord: DiatonicChord) {
 export function KeyChords() {
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
   const [active, setActive] = useState<number | null>(null);
-  const { mode, tonic } = settings;
+  const { mode, tonic, variant } = settings;
 
   useEffect(() => {
     try {
@@ -60,16 +76,29 @@ export function KeyChords() {
     }
   }, [settings]);
 
-  const chords = useMemo(() => diatonicChords(tonic, mode), [tonic, mode]);
+  const chords = useMemo(() => chordsForVariant(tonic, mode, variant), [tonic, mode, variant]);
+  // Progressions need all seven degrees: sevenths follow the toggle, sus has
+  // no chord on every degree, so those stay on the triads.
+  const progressionChords = useMemo(
+    () => chordsForVariant(tonic, mode, variant === 'sevenths' ? 'sevenths' : 'triads'),
+    [tonic, mode, variant],
+  );
+  // Degrees without any in-key sus chord, e.g. [7] in C major (B).
+  const missingSus = useMemo(() => {
+    if (variant !== 'sus') return [];
+    const have = new Set(chords.map((c) => c.degree));
+    return progressionChords.filter((c) => !have.has(c.degree));
+  }, [variant, chords, progressionChords]);
   // The relative key shares all seven chords: vi of a major key, III of a minor one.
+  const triads = progressionChords;
   const relative =
-    mode === 'major' ? keyLabel(chords[5].root, 'minor') : keyLabel(chords[2].root, 'major');
+    mode === 'major' ? keyLabel(triads[5].root, 'minor') : keyLabel(triads[2].root, 'major');
 
   const setMode = (next: KeyMode) => {
     if (next === mode) return;
     // Keep the tonic when the other mode has it too (C-Dur → C-Moll).
     const keepTonic = keysFor(next).includes(tonic);
-    setSettings({ mode: next, tonic: keepTonic ? tonic : keysFor(next)[0] });
+    setSettings({ mode: next, tonic: keepTonic ? tonic : keysFor(next)[0], variant });
     setActive(null);
   };
 
@@ -86,7 +115,7 @@ export function KeyChords() {
   const playProgression = (degrees: readonly number[]) => {
     degrees.forEach((d, i) => {
       window.setTimeout(() => {
-        playChord(chords[d - 1]);
+        playChord(progressionChords[d - 1]);
         highlight(d, CHORD_GAP_MS);
       }, i * CHORD_GAP_MS);
     });
@@ -97,7 +126,8 @@ export function KeyChords() {
       <h2 className="key-chords__title">Akkorde nach Tonart</h2>
       <p className="key-chords__sub">
         Jeder Ton der Tonleiter trägt einen Dreiklang aus Tönen derselben Tonleiter. So entstehen
-        die sieben Akkorde einer Tonart, die Stufen 1 bis 7.
+        die sieben Akkorde einer Tonart, die Stufen 1 bis 7. Mit dem Umschalter siehst du dieselben
+        Stufen auch als Septakkorde oder als sus-Akkorde.
       </p>
 
       <div className="key-chords__modes" role="tablist" aria-label="Tongeschlecht">
@@ -116,6 +146,29 @@ export function KeyChords() {
         ))}
       </div>
 
+      <div
+        className="key-chords__modes key-chords__variants"
+        role="radiogroup"
+        aria-label="Akkordart"
+      >
+        {KEY_VARIANTS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            role="radio"
+            aria-checked={variant === v.id}
+            data-testid={`key-variant-${v.id}`}
+            className={`key-chords__mode${variant === v.id ? ' key-chords__mode--active' : ''}`}
+            onClick={() => {
+              setSettings({ mode, tonic, variant: v.id });
+              setActive(null);
+            }}
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
+
       <div className="key-chords__tonics" role="group" aria-label="Grundton der Tonart">
         {keysFor(mode).map((k) => (
           <button
@@ -125,7 +178,7 @@ export function KeyChords() {
             data-testid={`key-tonic-${k}`}
             className={`key-chords__tonic${tonic === k ? ' key-chords__tonic--active' : ''}`}
             onClick={() => {
-              setSettings({ mode, tonic: k });
+              setSettings({ mode, tonic: k, variant });
               setActive(null);
             }}
           >
@@ -139,16 +192,18 @@ export function KeyChords() {
           {keyLabel(tonic, mode)}
         </span>
         <span className="key-chords__scale" data-testid="key-scale">
-          {chords.map((c) => c.root).join(' ')}
+          {triads.map((c) => c.root).join(' ')}
         </span>
       </div>
 
       <ol className="key-chords__list" data-testid="key-chord-list">
         {chords.map((c) => (
-          <li key={c.degree}>
+          <li key={`${c.degree}-${c.type.id}`}>
             <button
               type="button"
-              data-testid={`chord-row-${c.degree}`}
+              data-testid={
+                variant === 'sus' ? `chord-row-${c.degree}-${c.type.id}` : `chord-row-${c.degree}`
+              }
               data-name={c.name}
               className={`key-chords__row key-chords__row--${c.type.id}${
                 active === c.degree ? ' key-chords__row--active' : ''
@@ -172,11 +227,19 @@ export function KeyChords() {
 
       <div className="key-chords__info" data-testid="key-pattern">
         <p>
-          <b>Das Muster</b>{' '}
-          {mode === 'major'
-            ? 'gilt in jeder Dur-Tonart: Dur – Moll – Moll – Dur – Dur – Moll – vermindert. Die Hauptakkorde sind die Stufen 1, 4 und 5.'
-            : 'gilt in jeder (natürlichen) Moll-Tonart: Moll – vermindert – Dur – Moll – Moll – Dur – Dur. Die Hauptakkorde sind die Stufen 1, 4 und 5.'}
+          <b>{variant === 'sus' ? 'sus2 und sus4' : 'Das Muster'}</b> {PATTERN[variant][mode]}
         </p>
+        {variant === 'sus' && (
+          <p data-testid="key-sus-missing">
+            {missingSus.length === 0
+              ? 'Auf jeder Stufe gibt es mindestens einen sus-Akkord in dieser Tonart.'
+              : `Ohne sus-Akkord in dieser Tonart: Stufe ${missingSus
+                  .map((c) => `${c.degree} (${c.root})`)
+                  .join(
+                    ', ',
+                  )}. Ihre Terz-Ersatztöne lägen außerhalb der Tonart. Die Akkordfolgen unten bleiben bei den Dreiklängen.`}
+          </p>
+        )}
         <p>
           <b>Paralleltonart:</b> {keyLabel(tonic, mode)} hat dieselben sieben Akkorde wie {relative}
           , nur mit einem anderen Grundton als Zuhause.
@@ -188,14 +251,14 @@ export function KeyChords() {
         </p>
         <p>
           <b>Schreibweise:</b> Große römische Zahlen stehen für Dur, kleine für Moll, ° für
-          vermindert.
+          vermindert, ø7 für halbvermindert (m7b5).
         </p>
       </div>
 
       <h3 className="key-chords__subtitle">Typische Akkordfolgen</h3>
       <ul className="key-chords__progressions">
         {COMMON_PROGRESSIONS[mode].map((degrees, i) => {
-          const p = describeProgression(chords, degrees);
+          const p = describeProgression(progressionChords, degrees);
           return (
             <li key={p.romans}>
               <button

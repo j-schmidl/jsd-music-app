@@ -48,6 +48,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.key-chords__variants .key-chords__mode {
+  min-width: 96px;
+  padding-inline: 12px;
+}
+
 .key-chords__mode--active {
   background: var(--musik);
   color: var(--fund-02);
@@ -115,7 +120,7 @@
   width: 100%;
   min-height: 52px;
   display: grid;
-  grid-template-columns: 32px 44px 64px 1fr;
+  grid-template-columns: 24px 62px 76px 1fr;
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
@@ -136,7 +141,12 @@
   border-left-color: var(--tech);
 }
 
+.key-chords__row--min7 {
+  border-left-color: var(--tech);
+}
+
 .key-chords__row--dim,
+.key-chords__row--m7b5,
 .key-chords__row--aug {
   border-left-color: var(--muted);
 }
