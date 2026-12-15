@@ -1,0 +1,169 @@
+.chord-library {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+
+/* ---- Search ------------------------------------------------------------- */
+.chord-library__search {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chord-library__search-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.chord-library__input {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px; /* 16px keeps iOS from zooming the page on focus */
+}
+
+.chord-library__input:focus-visible {
+  outline: 2px solid var(--musik);
+  outline-offset: 1px;
+}
+
+/* ---- Pickers ------------------------------------------------------------ */
+.chord-library__roots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.chord-library__types {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chord-library__group-title {
+  margin: 0 0 4px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.chord-library__group-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chord-library__chip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chord-library__chip--active {
+  background: var(--musik);
+  border-color: var(--musik);
+  color: var(--fund-02);
+}
+
+/* ---- Result ------------------------------------------------------------- */
+.chord-library__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.chord-library__heading {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.chord-library__status {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--muted);
+}
+
+.chord-library__diagram {
+  width: 100%;
+}
+
+.chord-library__pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chord-library__pager-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  background: transparent;
+  color: var(--fg);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chord-library__pager-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.chord-library__pager-count {
+  min-width: 56px;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.chord-library__play {
+  min-width: 140px;
+  min-height: 44px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 999px;
+  background: var(--musik);
+  color: var(--fund-02);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chord-library__credit {
+  margin: 0;
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted);
+}

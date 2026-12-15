@@ -2,7 +2,7 @@
   position: sticky;
   bottom: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: end;
   gap: 4px;
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
@@ -55,4 +55,22 @@
 
 .bottom-nav__label {
   letter-spacing: 0.2px;
+}
+
+/* Five tabs: on the narrowest phones the longest label ("Loopstation") would
+   otherwise overflow its column. */
+@media (width <= 359px) {
+  .bottom-nav {
+    gap: 2px;
+    padding-inline: 4px;
+  }
+
+  .bottom-nav__tab {
+    padding-inline: 2px;
+    font-size: 10px;
+  }
+
+  .bottom-nav__label {
+    letter-spacing: 0;
+  }
 }

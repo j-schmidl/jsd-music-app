@@ -4,13 +4,10 @@
 // relative to `baseFret` (-1 = muted, 0 = open, n >= 1 = n-th fret of the
 // window); `fingers` 0-4 (0 = none); `barres` are relative fret numbers.
 
-export interface ChordDiagramVoicing {
-  frets: number[];
-  fingers: number[];
-  baseFret: number;
-  barres: number[];
-  capo?: boolean;
-}
+import type { GuitarVoicing } from '../data/guitarChords';
+
+/** The database voicing; a type-only import, so the data chunk stays lazy. */
+export type ChordDiagramVoicing = GuitarVoicing;
 
 export interface BarreSpan {
   /** Relative fret (1 = first fret of the window). */
