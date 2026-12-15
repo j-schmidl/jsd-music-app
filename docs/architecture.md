@@ -220,7 +220,10 @@ mode)` stacks thirds from the major / natural-minor scale into the seven
   service worker + manifest; `<UpdatePrompt>` surfaces the "new version"
   prompt. Set `DISABLE_PWA=1` during local dev to avoid stale SW caches. The
   base path, and with it the SW scope and the manifest's `start_url`, comes from
-  `BASE_PATH` (default `/`).
+  `BASE_PATH` (default `/`). Home-screen icons are committed PNGs in
+  `public/icons/` (apple-touch-icon, 192/512, maskable, 32 px favicon), rendered
+  offline by `npm run icons` from one template function in
+  `scripts/generate-icons.mjs` (local `@fontsource/space-mono`).
 - **Fonts** — self-hosted via `@fontsource` (latin subset, imported in
   `src/main.tsx`), so no request leaves the site.
 

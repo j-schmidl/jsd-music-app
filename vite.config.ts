@@ -23,7 +23,7 @@ export default defineConfig({
     VitePWA({
       disable: pwaDisabled,
       registerType: 'prompt',
-      includeAssets: ['favicon.ico', 'icons/apple-touch-icon.png'],
+      includeAssets: ['icons/favicon-32.png', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'jsd Guitar Tuner',
         short_name: 'jsd Tuner',

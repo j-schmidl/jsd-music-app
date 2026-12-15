@@ -68,6 +68,7 @@ npm run preview    # Preview production build
 npm test           # Vitest unit tests (watch mode)
 npm run test:run   # Vitest single run
 npm run test:e2e   # Playwright E2E tests (uses webServer config if no server is running)
+npm run icons      # Re-render the PNG icons in public/icons/ (scripts/generate-icons.mjs; offline; "Musik" poster design, Space Mono from the local @fontsource package)
 npm run lint       # ESLint over the repo
 npm run lint:css   # Stylelint over src/**/*.css
 npm run lint:css:fix  # Stylelint — auto-fix what it can
