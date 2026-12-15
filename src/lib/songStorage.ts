@@ -79,7 +79,7 @@ export function newSong(fields: {
 // Export / import
 // ---------------------------------------------------------------------------
 
-export const BUNDLE_KIND = 'jsd-songbook';
+const BUNDLE_KIND = 'jsd-songbook';
 const BUNDLE_VERSION = 1;
 
 /** All songs as one JSON file (text and view settings round-trip exactly). */
@@ -239,11 +239,6 @@ export async function listSongs(): Promise<SongRecord[]> {
   return sortByTitle(all as SongRecord[]);
 }
 
-export async function getSong(id: string): Promise<SongRecord | null> {
-  const song = await withStore('readonly', (s) => request(s.get(id)));
-  return (song as SongRecord | undefined) ?? null;
-}
-
 export async function putSong(song: SongRecord): Promise<void> {
   await withStore('readwrite', (s) => request(s.put(song)).then(() => undefined));
 }
@@ -253,7 +248,7 @@ export async function deleteSong(id: string): Promise<void> {
 }
 
 /** Writes the new songs of an import in one transaction. */
-export async function putSongs(songs: readonly SongRecord[]): Promise<void> {
+async function putSongs(songs: readonly SongRecord[]): Promise<void> {
   if (songs.length === 0) return;
   await withStore('readwrite', async (s) => {
     await Promise.all(songs.map((song) => request(s.put(song))));
@@ -286,7 +281,7 @@ export function importMessage(r: ImportResult): string {
 // Export download
 // ---------------------------------------------------------------------------
 
-export const EXPORT_FILENAME = 'songs.json';
+const EXPORT_FILENAME = 'songs.json';
 
 /** Starts a download of all songs through a Blob and an `a[download]` link. */
 export function downloadSongs(songs: readonly SongRecord[]): void {
