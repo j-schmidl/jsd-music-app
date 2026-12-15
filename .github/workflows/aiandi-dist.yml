@@ -1,0 +1,89 @@
+name: aiandi-dist
+
+# Builds the app for aiandi.de/musik/ on every push to main and appends the
+# result as one commit to the `aiandi-dist` branch: the folder `aiandi-dist/`,
+# with `aiandi-dist/SOURCE` naming the main commit it was built from.
+#
+# aiandi.de's own build pins a commit of that branch and copies only that
+# folder; it never runs npm from this repo. So only this workflow writes to the
+# branch, and it never force-pushes: every pinned commit must stay reachable.
+#
+# npm (and with it every dependency's code) runs only in `build`, whose token
+# can read but not write. `publish` holds the write token and runs no npm.
+# Actions are pinned to commits.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One run at a time, in order, so two quick merges cannot race on the branch.
+concurrency:
+  group: aiandi-dist
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build for aiandi.de/musik
+    # A manual start from another branch would publish unreviewed code.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build with base /musik/
+        run: npm run build:aiandi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aiandi-dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Append the build to the aiandi-dist branch
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: aiandi-dist
+          path: ${{ runner.temp }}/dist
+      - name: Commit and push
+        env:
+          DIST: ${{ runner.temp }}/dist
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin aiandi-dist >/dev/null; then
+            git fetch --depth=1 origin aiandi-dist
+            git worktree add --detach ../out FETCH_HEAD
+          else
+            git worktree add --detach ../out
+            git -C ../out checkout --orphan aiandi-dist
+            git -C ../out rm -rfq .
+          fi
+          rm -rf ../out/aiandi-dist
+          cp -R "$DIST" ../out/aiandi-dist
+          echo "$GITHUB_SHA" > ../out/aiandi-dist/SOURCE
+          git -C ../out add -A aiandi-dist
+          # A re-run on the same commit finds nothing new and leaves the branch.
+          if git -C ../out diff --cached --quiet; then
+            echo "aiandi-dist already holds the build of $GITHUB_SHA"
+            exit 0
+          fi
+          git -C ../out commit -q -m "aiandi-dist: Build von $GITHUB_SHA"
+          git -C ../out push origin HEAD:refs/heads/aiandi-dist

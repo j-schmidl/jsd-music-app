@@ -72,7 +72,7 @@ export function makeCustomTuning(strings: readonly { name: NoteName; octave: num
   };
 }
 
-const CUSTOM_TUNING_KEY = 'jsd-custom-tuning';
+const CUSTOM_TUNING_KEY = 'musik-custom-tuning';
 
 // Loads the saved custom tuning, or a sensible default (standard tuning) if
 // none is stored yet.

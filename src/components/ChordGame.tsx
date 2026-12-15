@@ -57,7 +57,7 @@ const CHORD_INFO: readonly { term: string; text: string }[] = [
   },
 ];
 
-const STORAGE_KEY = 'jsd-chordgame-settings';
+const STORAGE_KEY = 'musik-chordgame-settings';
 const AUTO_ADVANCE_SECONDS = 5;
 
 type Settings = { rootChoice: 'random' | string; difficulty: Difficulty };

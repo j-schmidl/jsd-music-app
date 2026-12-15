@@ -13,8 +13,10 @@ docs index live in [CLAUDE.md](../CLAUDE.md); structure/data-flow in
   Tailwind, no styled-components. Linted by **Stylelint** (`stylelint-config-standard`,
   config in `stylelint.config.js`; the selector rule allows BEM
   `block__element--modifier` naming).
-- **Fonts**: Google Fonts — `Space Mono` (titles) and `IBM Plex Sans` (body),
-  loaded via `<link>` in `index.html`.
+- **Fonts**: `Space Mono` (titles) and `IBM Plex Sans` (body), self-hosted via
+  `@fontsource/space-mono` and `@fontsource/ibm-plex-sans` (latin subset,
+  imported in `src/main.tsx`). No request goes to Google, and the strict CSP on
+  aiandi.de needs no font host.
 - **TypeScript**: `strict` is on in all three project configs
   (`tsconfig.{app,node,test}.json`). The build (`tsc -b && vite build`)
   type-checks everything.
@@ -39,16 +41,17 @@ Netlify. `.editorconfig` keeps editors aligned with Prettier.
 
 - **Vitest** for unit tests, co-located as `src/**/*.test.ts`, covering the pure
   `lib/` layer (`tuning`, `intonation`, `scales`, `chords`, `keyChords`, `tone`,
-  `bpm`, `onset`, `recording`, `wav`, `waveform`). The
+  `bpm`, `onset`, `loop`, `timeStretch`, `wav`, `waveform`). The
   onset/bpm tests decode **real WAV excerpts** in `tests/fixtures/audio/`
   (`<bpm>bpm-<timbre>.wav`) and assert detected tempo to within ±3 BPM — the exact
   algorithm that runs live is the one under test.
 - **Playwright** for E2E, under `tests/e2e/`, in Chromium at a `Pixel 7` mobile
   viewport (the project is mobile-first — tests run at mobile dimensions). Covers
   shell, nav, theme default + toggle + persistence, auto/manual mode switching,
-  metronome, and the scale/chord games. Mic input can't be exercised meaningfully
-  headless, so tests assert behavior up to the start of `getUserMedia` and leave
-  actual pitch verification to manual testing.
+  metronome, the Loopstation and the scale/chord games. The Loopstation runs
+  against a fake mic (a looping sine, see `playwright.config.ts`); for the tuner,
+  tests assert behavior up to the start of `getUserMedia` and leave actual pitch
+  verification to manual testing.
 - Playwright uses the `mobile-chromium` project only. WebKit and Firefox are
   intentionally not installed — if you add a cross-browser project, run
   `npx playwright install webkit firefox` first.
@@ -60,6 +63,7 @@ Netlify. `.editorconfig` keeps editors aligned with Prettier.
 ```bash
 npm run dev        # Vite dev server at http://localhost:5173
 npm run build      # Production build to dist/
+npm run build:aiandi  # Same, with base /musik/ for aiandi.de (CI publishes it to the aiandi-dist branch)
 npm run preview    # Preview production build
 npm test           # Vitest unit tests (watch mode)
 npm run test:run   # Vitest single run

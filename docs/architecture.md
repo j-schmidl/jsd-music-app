@@ -11,7 +11,8 @@ how state is owned), update this file in the same change.
 A mobile-first, **backend-free** music-learning PWA built with **Vite + React +
 TypeScript**. All audio analysis and synthesis runs in the browser via the Web
 Audio API and `getUserMedia`; nothing is sent to a server. It ships as an
-installable PWA and deploys as a static site to Netlify.
+installable PWA and deploys as a static site to Netlify and to aiandi.de/musik/
+(see Build & deploy).
 
 ## Layered structure
 
@@ -41,7 +42,7 @@ code be validated directly in unit tests.
 
 `App` is the single stateful root. It holds:
 
-- **Which tab is active** (`stimmen` / `metronom` / `aufnahme` / `lernen`) —
+- **Which tab is active** (`stimmen` / `metronom` / `loopstation` / `lernen`) —
   switched by `<BottomNav>`. `stimmen` (the tuner) is the landing tab.
 - **Tuner state**: auto/manual mode, guitar/chromatic mode, the selected
   `Tuning`, the user's custom tuning, and the pinned string. It runs the
@@ -50,9 +51,9 @@ code be validated directly in unit tests.
 - **Lernen sub-navigation**: a small in-component menu/screen state machine
   (`LernenScreen`) that swaps between the learning games.
 
-Each tab renders a feature subtree. The Metronom, Aufnahme and Lernen features
-are self-contained — `App` just mounts `<Metronome>` / `<Recorder>` or one of the
-game components and lets them own their own hooks and state.
+Each tab renders a feature subtree. The Metronom, Loopstation and Lernen
+features are self-contained — `App` just mounts `<Metronome>` / `<Loopstation>`
+or one of the game components and lets them own their own hooks and state.
 
 > Adding a Lernen game: add an entry to `LERNEN_GAMES` and a render branch in
 > `<main>` — no other plumbing needed (see the comment in `App.tsx`).
@@ -81,7 +82,7 @@ mic → usePitchDetection (pitchy / McLeod) → frequency
   `offsetCents` on the `GuitarString`. `App` derives `activeTuning` (same string
   ids, tempered `freq`) from the selected `Tuning` + temperament, so detection,
   the pinned string, the headstock and the reference tones all use the tempered
-  targets. Persisted under `jsd-temperament`.
+  targets. Persisted under `musik-temperament`.
 - Two orthogonal mode switches, both must stay: **auto vs. manual** (auto-pick
   the target string vs. pin one) and **guitar vs. chromatic** (string-based
   with a headstock vs. free 12-tone detection). See [CLAUDE.md](../CLAUDE.md) → "Tuner modes".
@@ -114,47 +115,62 @@ Mic BPM:   mic → useBpmDetector → lib/onset (FFT spectral-flux envelope)
   exact `estimateBpm` pipeline the tests validate.
 - Component: `<Metronome>`.
 
-### Aufnahme — multi-track loop recorder
+### Loopstation — loop recorder with overdubs
 
-A deliberately simple, Logic-style overdub recorder (no editing/effects/MIDI —
-mic, gain, mute and shift only). Session-only/in-memory for v1; the data model is
-shaped so project save/open (behind login) can be added later as serialize-only.
+Record a loop, then stack overdubs on it while it plays, like a pedal looper.
+The first take sets the loop: **frei** (its length and tempo come from the
+take; with the click on, the end snaps to the beat) or **feste Länge** (one bar
+count-in, then exactly N bars, after which it plays by itself).
 
 ```
-Projekt → Spuren (Track[]) → Looprecordings (LoopRecording[], "übereinander")
-Playback:  per-track buffer (mixDown) → looping AudioBufferSourceNode → per-track GainNode
-           + a baked click track, all sharing one start time + loop region
-Record:    mic → ScriptProcessor (silent-gain routed) → captured frames
-           → anchored take (loop start − overhang) appended to the armed track
-Export:    mixDown / encodeWav → mix.wav, <Spur>.wav, or <Spur>-loopN.wav
+Capture:   mic → AudioWorklet (hooks/loopCaptureWorklet.js) → 2048-frame chunks
+           tagged with their context frame → folded into the loop (lib/loop)
+Playback:  each layer's AudioBuffer, scheduled in 0.5 s segments ahead of the
+           audio clock → per-layer GainNode (mute) → master
+Tempo:     ½× / 2× recount the beats; −/+ BPM time-stretches every layer
+           (lib/timeStretch, WSOLA) from an unstretched copy
+Persist:   IndexedDB `musik-loopstation` (lib/loopStorage); WAV via lib/wav
 ```
 
-- **`lib/recording.ts`** (pure) — the `LoopRecording`/`Track` model, bar/loop
-  timing, `fitTotalLength` (snap total length to whole loops), and `mixDown`
-  (sum every audible track's non-muted recordings at `startSample + shiftSamples`,
-  clipping overhang). **`lib/wav.ts`** — 16-bit PCM mono `encodeWav`.
-  **`lib/waveform.ts`** — `computePeaks` for the canvas.
-- **`hooks/useMultitrackRecorder.ts`** — owns the `AudioContext`, the mic stream,
-  transport and the whole project state. It is the **first hook that both
-  captures mic and produces sound**. Each track is pre-rendered into one looping
-  buffer behind a `GainNode`, so mute/solo is a live gain flip even mid-record;
-  the click is a second baked, looped buffer. Recordings keep a pre/post
-  **overhang** margin so a per-take **shift** (`shiftSamples`) can reach into the
-  neighbouring loops — the core "Versatz" feature (compensates Bluetooth latency,
-  nudges takes into the pocket).
-- UI is a **Logic-style horizontal timeline**. Recording is one-click per Spur and
-  lands **at the playhead**, running until you stop (no loop-snap/auto-stop);
-  `setPlayhead` moves the cursor (ruler click), `play`/`record` start from it.
-- Components: `<Recorder>` (transport + tempo + Einstellungen + Mix download),
-  `<Timeline>` (fixed left header column — name + **M/S/R** — beside a horizontally
-  scrollable bar-ruler + per-track lanes + a playhead spanning them), `<Clip>` (one
-  recording region: drag horizontally to move it in time — this replaced the old
-  "Versatz" slider — tap to select → mute/download/delete; position/width from
-  `(startSample+shiftSamples)`/length), `<Waveform>` (static canvas peaks), and
-  `<LiveWaveform>` — the live input oscilloscope ("Ausschlag") shown while the mic
-  is open/recording. It runs its own rAF off the hook's `readInputWave()` (an
-  `AnalyserNode` tap) so the parent never re-renders at frame rate, and mirrors the
-  current peak onto `data-level` for E2E assertions.
+- **Time base**: everything is counted in `AudioContext` frames. A captured
+  sample lands at `mod(frame − input latency − anchor, length)`; playback is
+  scheduled `outputLatency + baseLatency` ahead, so an overdub lines up with what
+  the player heard. What the browser does not report is covered by the
+  **Latenz** setting, which **Kalibrieren** measures: six clicks through the
+  speaker, their round trip found in the mic signal (`measureRoundTrip`).
+- **`lib/loop.ts`** (pure) — capture windows (`captureGain`: a short pre-roll
+  with a 4 ms fade-in, then the **Ausklang** tail, held and cosine-faded),
+  `foldChunk` (folds audio circularly, so whatever rings past the end lands on
+  the start), `mixLayers`, tempo helpers (`loopFrames`, `tempoForLoop`,
+  `rescaleBeats`), the click sound, `measureRoundTrip` and the settings model.
+- **`lib/timeStretch.ts`** (pure) — circular WSOLA, so all layers stay aligned
+  when the tempo changes. **`lib/loopStorage.ts`** — saved loops in IndexedDB
+  (a small meta store for the list, the audio in a second store).
+- **`hooks/loopEngine.ts`** — the `LoopEngine` class owns the `AudioContext`,
+  the mic, the capture node, the segment scheduler, the beat clock (count-in,
+  click), takes and overdubs, tempo changes and calibration. It is a
+  **module-level singleton**, so the loop survives tab switches: leaving the tab
+  calls `suspend()` (stops playback, releases the mic, closes the context; the
+  loop stays). React reads it through `subscribe`/`getView`
+  (`useSyncExternalStore`); the playhead is polled per frame via
+  `getPosition()` without re-rendering.
+- **`hooks/loopCapture.ts`** loads the worklet, which ships as its own file and
+  is never inlined (`build.assetsInlineLimit` in `vite.config.ts`), so a strict
+  CSP (`script-src 'self'`) can load it. **`hooks/useLoopStation.ts`** binds the
+  engine to React: settings (`musik-loopstation-settings`), the saved-loop list,
+  the mic picker and the exports.
+- Components: `<Loopstation>` (main button, transport, tempo, Einstellungen),
+  `<LoopBar>` (rAF-driven bar with count-in, end marker, ring-out region and
+  bar/beat readout; mirrors the output level onto `data-out-level` for E2E),
+  `<LoopLayers>` (per layer: waveform, mute, WAV, delete), `<SavedLoops>`,
+  `<Waveform>` (static canvas peaks) and `<LiveWaveform>` (the live input
+  oscilloscope "Ausschlag", reading `readInputWave()` on its own rAF and
+  mirroring its peak onto `data-level`).
+- The tuner's mic (`usePitchDetection`) runs only while the Stimmen tab is
+  open, so the tuner and the Loopstation never hold the mic at the same time.
+  Both sides count their starts (`genRef`, `micGen`): a start still waiting on
+  `getUserMedia` when the tab is left closes the stream it gets. `openMic` also
+  closes the stream when a later step fails, such as loading the worklet.
 
 ### Lernen — music-theory games
 
@@ -175,7 +191,7 @@ ChordVariations (build → quiz → done, C major only)
 mode)` stacks thirds from the major / natural-minor scale into the seven
   Stufenakkorde (degree, roman numeral, function, key-correct spelling), plus a
   few common progressions. Rendered by `<KeyChords>` ("Akkorde nach Tonart"),
-  which persists its key under `jsd-keychords-settings`.
+  which persists its key under `musik-keychords-settings`.
 - **`lib/chordVariations.ts`** — content and helpers for "Akkord-Varianten": the
   seven build steps as data (`BUILD_STEPS`: Dm, G, Dsus4, Dsus2, Dm7, D7sus4, G7),
   the selection helpers (`toggleNote`, `degreeChips`, `describeSelection`,
@@ -193,32 +209,37 @@ mode)` stacks thirds from the major / natural-minor scale into the seven
 ## Cross-cutting concerns
 
 - **Theme** — `lib/theme.ts` (tokens + storage key), `hooks/useTheme.ts`,
-  `<ThemeToggle>`. Dark by default; the initial theme is applied by an inline
-  script in `index.html` before React mounts to avoid a flash. See
+  `<ThemeToggle>`. Dark by default; the initial theme is applied by
+  `public/theme-init.js` (a blocking script file, not inline, because of the CSP)
+  before React mounts to avoid a flash. See
   [CLAUDE.md](../CLAUDE.md) → "Theme".
 - **Branding/background** — `<Wordmark>`, `<WaveBackground>` (inlines the
   Markensystem SVGs from `public/waves/`). All colors come from CSS custom
   properties in `src/App.css`, never hardcoded in components.
 - **PWA** — `vite-plugin-pwa` (config in `vite.config.ts`) generates the
   service worker + manifest; `<UpdatePrompt>` surfaces the "new version"
-  prompt. Set `DISABLE_PWA=1` during local dev to avoid stale SW caches.
+  prompt. Set `DISABLE_PWA=1` during local dev to avoid stale SW caches. The
+  base path, and with it the SW scope and the manifest's `start_url`, comes from
+  `BASE_PATH` (default `/`).
+- **Fonts** — self-hosted via `@fontsource` (latin subset, imported in
+  `src/main.tsx`), so no request leaves the site.
 
 ## Audio API ownership (the thing to get right)
 
 All Web Audio / `getUserMedia` lifecycle lives in **hooks**, never in `lib/` or
 components. Each audio entry point owns its own `AudioContext`:
 
-| Hook / module           | Captures mic? | Produces sound? | Purpose             |
-| ----------------------- | ------------- | --------------- | ------------------- |
-| `usePitchDetection`     | yes           | no              | tuner pitch         |
-| `useBpmDetector`        | yes           | no              | mic tempo detection |
-| `useMetronome`          | no            | yes             | click playback      |
-| `useMultitrackRecorder` | yes           | yes             | loop recorder       |
-| `lib/tone`              | no            | yes             | game note playback  |
+| Hook / module       | Captures mic? | Produces sound? | Purpose             |
+| ------------------- | ------------- | --------------- | ------------------- |
+| `usePitchDetection` | yes           | no              | tuner pitch         |
+| `useBpmDetector`    | yes           | no              | mic tempo detection |
+| `useMetronome`      | no            | yes             | click playback      |
+| `loopEngine`        | yes           | yes             | Loopstation         |
+| `lib/tone`          | no            | yes             | game note playback  |
 
 `hooks/useMicDevices.ts` is a small **shared** helper (not an audio entry point):
 it owns `enumerateDevices` + the OS `devicechange` listener and feeds the
-`<MicButton>` picker for both `usePitchDetection` and `useMultitrackRecorder`.
+`<MicButton>` picker for both `usePitchDetection` and the Loopstation.
 
 When touching audio, keep capture/scheduling logic in the hook and any pure
 math (frequency, cents, onset, tempo, mixing) down in `lib/` so it stays testable.
@@ -227,17 +248,18 @@ math (frequency, cents, onset, tempo, mixing) down in `lib/` so it stays testabl
 
 - **Vitest** (`src/**/*.test.ts`) — co-located unit tests for the pure `lib/`
   layer: `tuning`, `intonation`, `scales`, `chords`, `keyChords`, `chordVariations`, `tone`, `bpm`,
-  `onset`, `recording`, `wav`, `waveform`. The onset/bpm
+  `onset`, `loop`, `timeStretch`, `wav`, `waveform`. The onset/bpm
   tests decode **real WAV excerpts** in `tests/fixtures/audio/`
   (`<bpm>bpm-<timbre>.wav`) and assert detected tempo to within ±3 BPM — so the
   exact algorithm that runs live is the one under test.
 - **Playwright** (`tests/e2e/`) — `mobile-chromium` only, at a Pixel 7 viewport.
   Covers shell, nav, theme, tuner mode switching, metronome, and the scale/chord
-  games. The tuner/metronome mic paths stop at `getUserMedia`, but the **recorder**
-  is exercised end-to-end: Chromium is launched with a **fake mic** fed a looping
-  sine (`tests/fixtures/fake-mic-sine.wav`, see `playwright.config.ts`), so
-  add-track → record → live waveform deflection → captured take are all asserted
-  headless.
+  games. The tuner/metronome mic paths stop at `getUserMedia`, but the
+  **Loopstation** is exercised end-to-end: Chromium is launched with a **fake
+  mic** fed a looping sine (`tests/fixtures/fake-mic-sine.wav`, see
+  `playwright.config.ts`), so take, overdub, mute, the counted fixed-length take,
+  tempo changes and saving/loading are asserted headless via the output level
+  (`data-out-level`).
 - **Pre-commit hook** (`scripts/git-hooks/`, wired via `core.hooksPath` by the
   `prepare` npm script) runs Prettier, ESLint, and Stylelint on every commit
   (plus a gitleaks secret scan when installed), and runs the unit suite when a
@@ -253,4 +275,20 @@ math (frequency, cents, onset, tempo, mixing) down in `lib/` so it stays testabl
   `dist/`.
 - Deployed to **Netlify** (`netlify.toml`): static publish of `dist/` with an
   SPA `/* → /index.html` redirect.
+- **aiandi.de/musik/**: `npm run build:aiandi` builds with base `/musik/`. On
+  every push to main, `.github/workflows/aiandi-dist.yml` appends that build as
+  one commit to the `aiandi-dist` branch: the folder `aiandi-dist/` plus
+  `aiandi-dist/SOURCE` (the main commit it was built from). aiandi.de's build
+  pins a commit of that branch and copies only the folder, so a new version goes
+  live there through a PR in the aiandi.de repo. The branch is never
+  force-pushed; only the workflow writes to it. npm runs only in the
+  workflow's `build` job, whose token can only read; the `publish` job holds
+  the write token and runs no npm, so dependency code never sees a token that
+  can push.
+- aiandi.de serves `/musik/**` with a strict CSP (`default-src 'self'`,
+  `script-src 'self'`, `style-src 'self'`, no other hosts) and
+  `Permissions-Policy: microphone=(self)`, on an origin shared with other apps.
+  Hence no inline scripts, styles or event handlers in `index.html`, worklets
+  ship as files (never inlined as `data:` URLs), asset URLs use
+  `import.meta.env.BASE_URL`, and every storage key starts with `musik-`.
 - No backend, no database, no environment secrets.

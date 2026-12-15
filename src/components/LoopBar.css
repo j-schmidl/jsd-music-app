@@ -1,0 +1,142 @@
+.loop-bar {
+  --loop-tone: var(--musik);
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.loop-bar--rec {
+  --loop-tone: var(--kultur);
+}
+
+.loop-bar--play {
+  --loop-tone: var(--tech);
+}
+
+.loop-bar--dub {
+  --loop-tone: var(--musik);
+}
+
+.loop-bar__track {
+  position: relative;
+  height: 64px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid color-mix(in srgb, var(--loop-tone) 45%, transparent);
+  border-radius: 12px;
+}
+
+.loop-bar__fill {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--loop-tone) 35%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* A free take has no end yet: the whole bar breathes instead of filling. */
+.loop-bar--open .loop-bar__fill {
+  animation: loop-bar-breathe 1.2s ease-in-out infinite;
+}
+
+@keyframes loop-bar-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Where the ringing end of a take lands: the start of the loop. */
+.loop-bar__ring {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--loop-tone) 45%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+.loop-bar__tick {
+  position: absolute;
+  top: 30%;
+  bottom: 30%;
+  width: 1px;
+  background: color-mix(in srgb, var(--fg) 25%, transparent);
+}
+
+.loop-bar__tick--bar {
+  top: 12%;
+  bottom: 12%;
+  width: 2px;
+  background: color-mix(in srgb, var(--fg) 45%, transparent);
+}
+
+.loop-bar__head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--loop-tone);
+  transform: translateX(-1px);
+}
+
+/* The marked end of the loop. */
+.loop-bar__end {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0.4rem 0.25rem 0;
+  color: var(--fg);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-right: 3px solid var(--loop-tone);
+}
+
+.loop-bar--open .loop-bar__end,
+.loop-bar--open .loop-bar__head {
+  display: none;
+}
+
+.loop-bar__count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg);
+  font-family: var(--font-title);
+  font-size: 2.4rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.loop-bar__readout {
+  display: flex;
+  gap: 0.8rem;
+  align-items: baseline;
+  min-height: 1.2rem;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.loop-bar__time {
+  color: var(--fg);
+}
+
+.loop-bar__beat {
+  color: var(--muted);
+}
+
+.loop-bar__tail {
+  margin-left: auto;
+  color: var(--fg);
+  font-weight: 600;
+}

@@ -9,7 +9,7 @@ type Tab = {
 const TABS: Tab[] = [
   { id: 'stimmen', label: 'Stimmen', icon: <TunerIcon /> },
   { id: 'metronom', label: 'Metronom', icon: <MetronomeIcon /> },
-  { id: 'aufnahme', label: 'Aufnahme', icon: <RecordIcon /> },
+  { id: 'loopstation', label: 'Loopstation', icon: <LoopIcon /> },
   { id: 'lernen', label: 'Lernen', icon: <LearnIcon /> },
 ];
 
@@ -77,8 +77,8 @@ function LearnIcon() {
   );
 }
 
-// Concentric circles around a dot — a record button / waveform glyph.
-function RecordIcon() {
+// A circular arrow around a record dot: a loop that keeps going round.
+function LoopIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -89,8 +89,9 @@ function RecordIcon() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <circle cx="12" cy="12" r="9" />
-      <circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none" />
+      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+      <polyline points="20 4 20 8.5 15.5 8.5" />
+      <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none" />
     </svg>
   );
 }

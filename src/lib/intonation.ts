@@ -130,7 +130,7 @@ export function decodeTemperament(value: string | null | undefined): Temperament
   return EQUAL_TEMPERAMENT;
 }
 
-const STORAGE_KEY = 'jsd-temperament';
+const STORAGE_KEY = 'musik-temperament';
 
 export function loadTemperament(): Temperament {
   if (typeof window === 'undefined') return EQUAL_TEMPERAMENT;

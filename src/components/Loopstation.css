@@ -1,0 +1,314 @@
+.loopstation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 8px 16px 24px;
+}
+
+/* ── Mode + mic ────────────────────────────────────────────────────── */
+.loopstation__top {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.loopstation__modes {
+  display: flex;
+  padding: 3px;
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+
+.loopstation__mode {
+  min-width: 5.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.loopstation__mode--active {
+  color: var(--fund-02);
+  background: var(--musik);
+}
+
+.loopstation__mode:disabled {
+  cursor: not-allowed;
+}
+
+.loopstation__mode:disabled:not(.loopstation__mode--active) {
+  opacity: 0.45;
+}
+
+/* ── The big button ────────────────────────────────────────────────── */
+.loopstation__main-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.loopstation__main {
+  --main-tone: var(--musik);
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  align-items: center;
+  justify-content: center;
+  width: 148px;
+  height: 148px;
+  color: var(--fund-02);
+  font-family: var(--font-body);
+  background: var(--main-tone);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.2s ease;
+}
+
+.loopstation__main:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.loopstation__main:disabled {
+  cursor: default;
+}
+
+.loopstation__main--rec,
+.loopstation__main--rec-on {
+  --main-tone: var(--kultur);
+}
+
+.loopstation__main--dub,
+.loopstation__main--dub-on {
+  --main-tone: var(--musik);
+}
+
+.loopstation__main--play {
+  --main-tone: var(--tech);
+}
+
+.loopstation__main--wait {
+  --main-tone: var(--surface-2);
+
+  color: var(--fg);
+}
+
+.loopstation__main--rec-on,
+.loopstation__main--dub-on {
+  animation: loopstation-pulse 1s ease-in-out infinite;
+}
+
+@keyframes loopstation-pulse {
+  50% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--main-tone) 35%, transparent);
+  }
+}
+
+.loopstation__main-icon {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.loopstation__main-label {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.loopstation__hint {
+  min-height: 2.4em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ── Transport ─────────────────────────────────────────────────────── */
+.loopstation__transport {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.loopstation__btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  background: var(--surface-2);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.loopstation__btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.loopstation__notice {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  color: var(--fg);
+  font-size: 0.85rem;
+  background: var(--surface);
+  border-left: 3px solid var(--musik);
+  border-radius: 6px;
+}
+
+/* ── Tempo ─────────────────────────────────────────────────────────── */
+.loopstation__tempo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.loopstation__step {
+  width: 44px;
+  height: 44px;
+  color: var(--fg);
+  font-size: 1.3rem;
+  background: var(--surface-2);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.loopstation__step:disabled,
+.loopstation__small:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.loopstation__bpm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 4.5ch;
+  color: var(--musik);
+  font-family: var(--font-title);
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.loopstation__bpm-unit {
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+}
+
+.loopstation__small {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 0.6rem;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  background: var(--surface-2);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.loopstation__small--on {
+  color: var(--fund-02);
+  background: var(--tech);
+}
+
+.loopstation__info {
+  margin: -0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.loopstation__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.loopstation__chip {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  background: var(--surface-2);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.loopstation__chip--active {
+  color: var(--fund-02);
+  background: var(--musik);
+}
+
+/* ── Export, help, settings ────────────────────────────────────────── */
+.loopstation__export {
+  min-height: 48px;
+  color: var(--fund-02);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  background: var(--musik);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.loopstation__help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.loopstation__settings {
+  padding: 0.6rem 0.8rem;
+  background: var(--surface);
+  border-radius: 12px;
+}
+
+.loopstation__settings-summary {
+  min-height: 44px;
+  color: var(--fg);
+  font-family: var(--font-title);
+  font-size: 0.95rem;
+  line-height: 44px;
+  cursor: pointer;
+}
+
+.loopstation__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+}
+
+.loopstation__label {
+  color: var(--fg);
+  font-size: 0.85rem;
+}
+
+.loopstation__field input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--musik);
+}

@@ -1,0 +1,71 @@
+.loop-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loop-layers__item {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr repeat(3, 44px);
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.4rem 0.5rem;
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+.loop-layers__item--muted .loop-layers__wave,
+.loop-layers__item--muted .loop-layers__name {
+  opacity: 0.4;
+}
+
+.loop-layers__name {
+  color: var(--fg);
+  font-size: 0.85rem;
+}
+
+.loop-layers__wave {
+  min-width: 0;
+}
+
+.loop-layers__rec {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding-left: 0.6rem;
+  color: var(--fund-02);
+  font-size: 0.8rem;
+  background: var(--kultur);
+  border-radius: 6px;
+  animation: loop-layers-pulse 1s ease-in-out infinite;
+}
+
+@keyframes loop-layers-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.loop-layers__btn {
+  width: 44px;
+  height: 44px;
+  color: var(--fg);
+  font-size: 1rem;
+  background: var(--surface-2);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.loop-layers__btn[aria-pressed='true'] {
+  color: var(--fund-02);
+  background: var(--musik);
+}
+
+.loop-layers__btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
