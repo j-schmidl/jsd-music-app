@@ -380,10 +380,22 @@ export function transposeChordSymbol(
 
   const style = accidentalStyle(parsed, opts.preferFlats);
   const minor = parsed.quality !== null && MINOR_QUALITIES.test(parsed.quality);
-  const spell = (note: NoteRef) =>
-    displayName(spellPitchClass((note.pc + shift) % 12, style, minor), notation);
-  const bass = parsed.bass ? `/${spell(parsed.bass)}` : '';
-  return `${parsed.open}${spell(parsed.root)}${parsed.qualityText}${bass}${parsed.close}`;
+  const root = spellPitchClass((parsed.root.pc + shift) % 12, style, minor);
+  // The bass uses the family of the root's accidental, so "Am/G" +1 is "Bbm/Ab", not "Bbm/G#".
+  // With a natural root the bass keeps the conventional spelling. The G# rule is about the
+  // chord's name (G#m), never about its bass.
+  const bassStyle: AccidentalStyle =
+    style !== 'conventional'
+      ? style
+      : root.name.includes('#')
+        ? 'sharp'
+        : root.name.slice(1) === 'b'
+          ? 'flat'
+          : style;
+  const bass = parsed.bass
+    ? `/${displayName(spellPitchClass((parsed.bass.pc + shift) % 12, bassStyle, false), notation)}`
+    : '';
+  return `${parsed.open}${displayName(root, notation)}${parsed.qualityText}${bass}${parsed.close}`;
 }
 
 type AccidentalStyle = 'flat' | 'sharp' | 'conventional';

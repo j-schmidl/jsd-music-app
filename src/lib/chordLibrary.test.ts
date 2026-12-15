@@ -10,6 +10,7 @@ import {
   ROOTS,
   SUFFIX_CATALOG,
   SUFFIX_GROUPS,
+  type Notation,
   detectNotation,
   entryFor,
   entrySymbol,
@@ -322,6 +323,65 @@ describe('parseChordSymbol — spellings from real chord sheets', () => {
   });
 });
 
+describe('transposeChordSymbol: the bass follows the accidental style of the root', () => {
+  const english = 'english';
+  const german = 'german';
+
+  // [symbol, semitones, notation, expected]
+  const table: [string, number, Notation, string][] = [
+    // natural symbols: the root takes the conventional spelling, the bass the same family
+    ['Am/G', 1, english, 'Bbm/Ab'],
+    ['F/A', 1, english, 'F#/A#'],
+    ['F/G', 1, english, 'F#/G#'],
+    ['Dm/F', 8, english, 'Bbm/Db'],
+    ['Am/G', -1, english, 'G#m/F#'],
+    ['G/B', 1, english, 'Ab/C'],
+    ['G/B', -1, english, 'F#/A#'],
+    // a natural root keeps the conventional spelling for a bass on a black key
+    ['C/E', 3, english, 'Eb/G'],
+    ['D/A', 1, english, 'Eb/Bb'],
+    // written accidentals decide for both notes, as before
+    ['D/F#', 1, english, 'D#/G'],
+    ['D/F#', -1, english, 'C#/F'],
+    ['D/Gb', 1, english, 'Eb/G'],
+    ['D/Gb', -1, english, 'Db/F'],
+    // German: B is B-flat, H is B natural, same rule
+    ['Am/G', 1, german, 'Bm/Ab'],
+    ['F/A', 1, german, 'F#/A#'],
+    ['G/B', 1, german, 'Ab/H'],
+    ['G/H', 1, german, 'Ab/C'],
+    ['G/H', -1, german, 'F#/A#'],
+    ['Hm/D', 1, german, 'Cm/Eb'],
+    ['Dm/F', 8, german, 'Bm/Db'],
+  ];
+  it.each(table)('%s %i (%s) -> %s', (symbol, shift, notation, expected) => {
+    expect(transposeChordSymbol(symbol, shift, { notation })).toBe(expected);
+  });
+
+  it('lets preferFlats decide for root and bass alike', () => {
+    expect(transposeChordSymbol('F/A', 1, { preferFlats: true })).toBe('Gb/Bb');
+    expect(transposeChordSymbol('F/A', 1, { preferFlats: false })).toBe('F#/A#');
+    expect(transposeChordSymbol('Am/G', 1, { preferFlats: false })).toBe('A#m/G#');
+    expect(transposeChordSymbol('Am/G', 1, { preferFlats: true })).toBe('Bbm/Ab');
+    expect(transposeChordSymbol('F/A', 1, { notation: 'german', preferFlats: true })).toBe('Gb/B');
+    expect(transposeChordSymbol('F/A', 1, { notation: 'german', preferFlats: false })).toBe(
+      'F#/A#',
+    );
+  });
+
+  it('never mixes sharps and flats between root and bass, for any chord and shift', () => {
+    const accidental = (name: string) => (/#/.test(name) ? '#' : /^[A-G]b$/.test(name) ? 'b' : '');
+    for (const symbol of ['C/E', 'Am/G', 'F/A', 'Dm/F', 'G/B', 'Em/G', 'Bb/D', 'Fm/Ab']) {
+      for (let n = 1; n <= 11; n += 1) {
+        const [root, bass] = transposeChordSymbol(symbol, n).split('/');
+        const rootName = /^[A-G][#b]?/.exec(root)![0];
+        const styles = new Set([accidental(rootName), accidental(bass)].filter(Boolean));
+        expect(styles.size, `${symbol} ${n} -> ${root}/${bass}`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+});
+
 describe('transposeChordSymbol', () => {
   const table: [string, number, string][] = [
     ['Fmaj7', 2, 'Gmaj7'],
@@ -547,7 +607,6 @@ describe('voicingsFor', () => {
 });
 
 describe('German notation (H = B natural, B = B-flat)', () => {
-  type Notation = 'english' | 'german';
   const pcOf = (input: string, notation: Notation) => {
     const parsed = parseChordSymbol(input, { notation });
     return parsed ? [parsed.root.pc, parsed.quality, parsed.bass?.pc] : null;
