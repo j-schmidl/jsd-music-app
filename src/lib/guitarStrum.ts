@@ -8,7 +8,7 @@ export const STANDARD_TUNING_MIDI = [40, 45, 50, 55, 59, 64] as const;
 export const STRUM_GAP_MS = 40;
 
 /** MIDI note per string (low to high); null for a muted string. */
-export function voicingMidi(voicing: GuitarVoicing): (number | null)[] {
+export function voicingMidi(voicing: Pick<GuitarVoicing, 'frets' | 'baseFret'>): (number | null)[] {
   return voicing.frets.map((fret, i) => {
     if (fret < 0) return null;
     const absolute = fret > 0 ? fret + voicing.baseFret - 1 : 0;

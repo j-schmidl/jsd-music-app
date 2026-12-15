@@ -464,7 +464,12 @@ export type VoicingsResult =
       hint: string;
     }
   /** No diagram: `reason` is machine readable, `message` is German text for the screen. */
-  | { kind: 'none'; symbol: string; reason: 'not-a-chord' | 'unknown-suffix'; message: string };
+  | {
+      kind: 'none';
+      symbol: string;
+      reason: 'not-a-chord' | 'unknown-suffix' | 'no-voicing';
+      message: string;
+    };
 
 let dataPromise: Promise<typeof import('../data/guitarChords')> | undefined;
 
@@ -483,7 +488,8 @@ function loadData() {
  * - Exact database entry (including slash entries such as C/E): kind "exact".
  * - Slash chord without an entry (C/D, Am7/G): the voicings of the chord without its bass note,
  *   kind "bass-hint", with `hint` such as "Bass: G".
- * - Unknown chord type (C5, C7b13) or not a chord: kind "none" with the reason.
+ * - Unknown chord type (C5, C7b13), not a chord, or an entry without any voicing: kind "none" with
+ *   the reason.
  */
 export async function voicingsFor(
   symbol: string,
@@ -512,16 +518,19 @@ export async function voicingsFor(
   const table: Record<string, GuitarVoicing[] | undefined> = GUITAR_CHORDS[ROOTS[parsed.root.pc]];
   const entry = entryFor(parsed);
   const exact = entry && table[entry.suffix];
-  if (exact) return { kind: 'exact', symbol: canonical, voicings: exact };
+  if (exact?.length) return { kind: 'exact', symbol: canonical, voicings: exact };
 
   const base = table[parsed.quality];
-  if (!base) {
-    // Every plain type exists for all 12 roots in the data; this is a guard for future data.
+  if (!base?.length) {
+    // No entry at all (every plain type exists for all 12 roots in the data, so this is a guard for
+    // future data), or an entry the build left empty because none of its voicings passed the check.
     return {
       kind: 'none',
       symbol: canonical,
-      reason: 'unknown-suffix',
-      message: `Für ${canonical} gibt es kein Diagramm.`,
+      reason: base ? 'no-voicing' : 'unknown-suffix',
+      message: base
+        ? `Für ${canonical} gibt es keinen geprüften Griff.`
+        : `Für ${canonical} gibt es kein Diagramm.`,
     };
   }
   if (!parsed.bass || parsed.bass.pc === parsed.root.pc) {

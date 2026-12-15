@@ -81,7 +81,7 @@ accept a self-signed cert).
 
 ## Chord data
 
-The guitar chord voicings (12 roots x 63 chord types, 2,069 positions) come from the npm
+The guitar chord voicings (12 roots x 63 chord types, 2,033 positions: 2,069 in the package, minus 44 left out, plus 8 derived) come from the npm
 package [`@tombatossals/chords-db`](https://github.com/tombatossals/chords-db) 0.5.1, **MIT
 licensed, copyright (c) 2016 David Rubert**. They are vendored as a generated TypeScript module,
 `src/data/guitarChords.ts`, not installed as a dependency: the full licence text sits in the
@@ -100,6 +100,13 @@ The script refuses a package that is not MIT licensed, strips the `midi` arrays,
 licence into the header and formats the output with the repo's Prettier config. Frets are
 relative to `baseFret` (absolute fret = fret + baseFret - 1; -1 muted, 0 open). `lib/chordLibrary`
 parses chord symbols, transposes them and looks voicings up; a screen that shows the diagrams should credit the source.
+
+The source is not trusted blindly: `src/lib/chordTones.ts` maps every chord type to its tones and
+checks each voicing (no tone outside the chord, root sounding, bass of a slash chord lowest). The
+build script applies the `EXCLUDED` table (key, suffix, source index, reason) of voicings that fail,
+derives replacements for an entry left empty (a neighbouring key's movable shape, one fret up or
+down, itself checked; listed in the generated header) and refuses to write a file with a failing
+voicing. `chordTones.test.ts` repeats the check over all shipped voicings.
 
 ## Conventions
 

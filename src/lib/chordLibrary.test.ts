@@ -40,7 +40,8 @@ describe('chord data module', () => {
       (sum, { key, suffix }) => sum + GUITAR_CHORDS[key][suffix]!.length,
       0,
     );
-    expect(voicings).toBe(2069);
+    // 2069 in the source package, minus the excluded voicings, plus the derived ones.
+    expect(voicings).toBe(2033);
   });
 
   it('keeps the voicing shape of the database: 6 strings, no midi', () => {
