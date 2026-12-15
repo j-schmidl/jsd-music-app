@@ -33,12 +33,10 @@ const POSTER = {
     { text: 'Mu', fontSize: 215, sy: 1.2, cx: 206, baseline: 250, solid: 44 },
     { text: 'sik', fontSize: 205, sy: 1, cx: 272, baseline: 408, solid: 40 },
   ],
-  waveTop: WAVE.box.top,
 };
 // 32 px cannot carry "Mu/sik": the favicon keeps the first letter only.
 const FAVICON = {
   lines: [{ text: 'M', fontSize: 400, sy: 1.1, cx: 256, baseline: 380, solid: 90 }],
-  waveTop: WAVE.box.top,
 };
 // Maskable icons: ink must sit inside the central 80% safe-zone circle.
 const SAFE_RADIUS = 512 * 0.4;
@@ -72,7 +70,7 @@ function iconHtml({ size, maskable, poster }) {
     #root { position: relative; overflow: hidden; width: 512px; height: 512px;
             transform: scale(${size / 512}); transform-origin: 0 0; }
     #wave svg { position: absolute; opacity: ${WAVE.opacity};
-                width: ${box.size}px; height: ${box.size}px; left: ${box.left}px; top: ${poster.waveTop}px; }
+                width: ${box.size}px; height: ${box.size}px; left: ${box.left}px; top: ${box.top}px; }
     #mark { position: absolute; inset: 0; }
   </style>
 </head>
