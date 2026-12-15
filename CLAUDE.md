@@ -25,9 +25,17 @@ the app themselves.
 ## Guardrails (do not break)
 
 - **Dark mode is the default.** A light-mode toggle (sun/moon) sits top-left; the
-  preference persists in `localStorage` under `jsd-theme` and is applied to
-  `document.documentElement.dataset.theme` by an inline script in `index.html`
-  before React mounts (avoids a flash). Do not remove or invert the dark default.
+  preference persists in `localStorage` under `musik-theme` and is applied to
+  `document.documentElement.dataset.theme` by `public/theme-init.js`, a blocking
+  script in `index.html`, before React mounts (avoids a flash). Do not remove or
+  invert the dark default.
+- **Runs under `/musik/` with a strict CSP.** On aiandi.de the app lives at
+  `/musik/`, shares its origin with other apps and gets `script-src 'self'`,
+  `style-src 'self'` and no external hosts. So: no inline `<script>`, `<style>`
+  or event handlers in `index.html`, nothing loaded from other hosts (fonts are
+  self-hosted), asset URLs via `import.meta.env.BASE_URL`, and every storage key
+  starts with `musik-`. See [docs/architecture.md](docs/architecture.md) → Build &
+  deploy.
 - **Both tuner modes stay.** The top-right "AUTOM." switch flips between **Auto**
   (default/ON: mic → pitch → `nearestString(freq)` picks the target string) and
   **Manual** (OFF: user pins one of the six string buttons; the needle shows cents

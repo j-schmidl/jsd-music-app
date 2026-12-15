@@ -11,7 +11,8 @@ how state is owned), update this file in the same change.
 A mobile-first, **backend-free** music-learning PWA built with **Vite + React +
 TypeScript**. All audio analysis and synthesis runs in the browser via the Web
 Audio API and `getUserMedia`; nothing is sent to a server. It ships as an
-installable PWA and deploys as a static site to Netlify.
+installable PWA and deploys as a static site to Netlify and to aiandi.de/musik/
+(see Build & deploy).
 
 ## Layered structure
 
@@ -81,7 +82,7 @@ mic → usePitchDetection (pitchy / McLeod) → frequency
   `offsetCents` on the `GuitarString`. `App` derives `activeTuning` (same string
   ids, tempered `freq`) from the selected `Tuning` + temperament, so detection,
   the pinned string, the headstock and the reference tones all use the tempered
-  targets. Persisted under `jsd-temperament`.
+  targets. Persisted under `musik-temperament`.
 - Two orthogonal mode switches, both must stay: **auto vs. manual** (auto-pick
   the target string vs. pin one) and **guitar vs. chromatic** (string-based
   with a headstock vs. free 12-tone detection). See [CLAUDE.md](../CLAUDE.md) → "Tuner modes".
@@ -189,7 +190,7 @@ KeyChords (explainer, no scoring)
 mode)` stacks thirds from the major / natural-minor scale into the seven
   Stufenakkorde (degree, roman numeral, function, key-correct spelling), plus a
   few common progressions. Rendered by `<KeyChords>` ("Akkorde nach Tonart"),
-  which persists its key under `jsd-keychords-settings`.
+  which persists its key under `musik-keychords-settings`.
 - **`lib/tone.ts`** — a tiny Web Audio synth that plays a "plink" per note;
   lazy-creates one `AudioContext` (iOS requires creation inside a gesture).
 - **`components/ScaleGame.tsx`** is a configurable game engine; `MajorScales`
@@ -199,15 +200,20 @@ mode)` stacks thirds from the major / natural-minor scale into the seven
 ## Cross-cutting concerns
 
 - **Theme** — `lib/theme.ts` (tokens + storage key), `hooks/useTheme.ts`,
-  `<ThemeToggle>`. Dark by default; the initial theme is applied by an inline
-  script in `index.html` before React mounts to avoid a flash. See
+  `<ThemeToggle>`. Dark by default; the initial theme is applied by
+  `public/theme-init.js` (a blocking script file, not inline, because of the CSP)
+  before React mounts to avoid a flash. See
   [CLAUDE.md](../CLAUDE.md) → "Theme".
 - **Branding/background** — `<Wordmark>`, `<WaveBackground>` (inlines the
   Markensystem SVGs from `public/waves/`). All colors come from CSS custom
   properties in `src/App.css`, never hardcoded in components.
 - **PWA** — `vite-plugin-pwa` (config in `vite.config.ts`) generates the
   service worker + manifest; `<UpdatePrompt>` surfaces the "new version"
-  prompt. Set `DISABLE_PWA=1` during local dev to avoid stale SW caches.
+  prompt. Set `DISABLE_PWA=1` during local dev to avoid stale SW caches. The
+  base path, and with it the SW scope and the manifest's `start_url`, comes from
+  `BASE_PATH` (default `/`).
+- **Fonts** — self-hosted via `@fontsource` (latin subset, imported in
+  `src/main.tsx`), so no request leaves the site.
 
 ## Audio API ownership (the thing to get right)
 
@@ -260,4 +266,20 @@ math (frequency, cents, onset, tempo, mixing) down in `lib/` so it stays testabl
   `dist/`.
 - Deployed to **Netlify** (`netlify.toml`): static publish of `dist/` with an
   SPA `/* → /index.html` redirect.
+- **aiandi.de/musik/**: `npm run build:aiandi` builds with base `/musik/`. On
+  every push to main, `.github/workflows/aiandi-dist.yml` appends that build as
+  one commit to the `aiandi-dist` branch: the folder `aiandi-dist/` plus
+  `aiandi-dist/SOURCE` (the main commit it was built from). aiandi.de's build
+  pins a commit of that branch and copies only the folder, so a new version goes
+  live there through a PR in the aiandi.de repo. The branch is never
+  force-pushed; only the workflow writes to it. npm runs only in the
+  workflow's `build` job, whose token can only read; the `publish` job holds
+  the write token and runs no npm, so dependency code never sees a token that
+  can push.
+- aiandi.de serves `/musik/**` with a strict CSP (`default-src 'self'`,
+  `script-src 'self'`, `style-src 'self'`, no other hosts) and
+  `Permissions-Policy: microphone=(self)`, on an origin shared with other apps.
+  Hence no inline scripts, styles or event handlers in `index.html`, worklets
+  ship as files (never inlined as `data:` URLs), asset URLs use
+  `import.meta.env.BASE_URL`, and every storage key starts with `musik-`.
 - No backend, no database, no environment secrets.

@@ -12,7 +12,7 @@ async function openChordGame(page: Page) {
   await page.goto('/');
   await page.evaluate(() => {
     try {
-      localStorage.removeItem('jsd-chordgame-settings');
+      localStorage.removeItem('musik-chordgame-settings');
     } catch {
       /* ignore */
     }

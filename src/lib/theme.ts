@@ -1,6 +1,6 @@
 export type Theme = 'dark' | 'light';
 
-export const THEME_STORAGE_KEY = 'jsd-theme';
+export const THEME_STORAGE_KEY = 'musik-theme';
 export const DEFAULT_THEME: Theme = 'dark';
 
 export const BRAND = {
