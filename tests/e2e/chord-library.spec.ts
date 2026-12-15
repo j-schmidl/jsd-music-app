@@ -11,11 +11,12 @@ const NAV_IDS = [
 async function openGriffe(page: Page) {
   await page.goto('/');
   await page.getByTestId('nav-songs').click();
+  await page.getByTestId('songs-segment-griffe').click();
   await expect(page.getByTestId('chord-library')).toBeVisible();
 }
 
 test.describe('Songs — Griffe', () => {
-  test('Stimmen stays the landing tab and nav-songs opens the Songs tab on Griffe', async ({
+  test('Stimmen stays the landing tab and nav-songs opens the Songs tab on the song list', async ({
     page,
   }) => {
     await page.goto('/');
@@ -24,7 +25,11 @@ test.describe('Songs — Griffe', () => {
 
     await page.getByTestId('nav-songs').click();
     await expect(page.getByTestId('nav-songs')).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByTestId('songs-segment-griffe')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('songs-segment-songs')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('song-list')).toBeVisible();
+    await expect(page.getByTestId('chord-library')).toHaveCount(0);
+
+    await page.getByTestId('songs-segment-griffe').click();
     await expect(page.getByTestId('chord-library')).toBeVisible();
     await expect(
       page.getByText('Griffdaten: chords-db von David Rubert (MIT-Lizenz)'),
@@ -120,7 +125,7 @@ test.describe('Songs — Griffe', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the Songs segment shows the placeholder and the segment survives a reload', async ({
+  test('the Songs segment shows the song list and the segment survives a reload', async ({
     page,
   }) => {
     await openGriffe(page);

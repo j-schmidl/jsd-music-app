@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   ROOTS,
   SUFFIX_CATALOG,
@@ -12,8 +12,7 @@ import {
   type GuitarVoicing,
   type VoicingsResult,
 } from '../lib/chordLibrary';
-import { STRUM_GAP_MS, strumFrequencies } from '../lib/guitarStrum';
-import { playFrequency } from '../lib/tone';
+import { useStrum } from '../hooks/useStrum';
 import ChordDiagram from './ChordDiagram';
 import './ChordLibrary.css';
 
@@ -23,7 +22,6 @@ import './ChordLibrary.css';
 // `query` symbol; everything on screen is derived from it.
 
 const DEFAULT_CHORD = 'C';
-const STRUM_NOTE_MS = 1600;
 
 type Loaded = { query: string; result: VoicingsResult | null };
 
@@ -33,7 +31,7 @@ export function ChordLibrary() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [pager, setPager] = useState({ query: DEFAULT_CHORD, index: 0 });
   const [available, setAvailable] = useState<{ rootPc: number; ids: Set<string> } | null>(null);
-  const strumTimers = useRef<number[]>([]);
+  const { play: strum, stop: stopStrum } = useStrum();
 
   const parsed = useMemo(() => parseChordSymbol(query), [query]);
   const rootPc = parsed?.root.pc ?? null;
@@ -67,12 +65,6 @@ export function ChordLibrary() {
     };
   }, [chipRootPc]);
   const offered = (id: string) => available?.rootPc !== chipRootPc || available.ids.has(id);
-
-  const stopStrum = () => {
-    strumTimers.current.forEach((id) => window.clearTimeout(id));
-    strumTimers.current = [];
-  };
-  useEffect(() => stopStrum, []);
 
   const isLoading = loaded?.query !== query;
   const result = isLoading ? null : loaded.result;
@@ -110,21 +102,6 @@ export function ChordLibrary() {
   const go = (delta: number) => {
     stopStrum();
     setPager({ query, index: (index + delta + voicings.length) % voicings.length });
-  };
-
-  // Strums low to high. The first string starts inside the tap (iOS only lets
-  // audio start in a user gesture); the rest follow on timers.
-  const play = () => {
-    if (!voicing) return;
-    stopStrum();
-    strumFrequencies(voicing).forEach((freq, i) => {
-      if (i === 0) playFrequency(freq, STRUM_NOTE_MS);
-      else {
-        strumTimers.current.push(
-          window.setTimeout(() => playFrequency(freq, STRUM_NOTE_MS), i * STRUM_GAP_MS),
-        );
-      }
-    });
   };
 
   return (
@@ -225,7 +202,7 @@ export function ChordLibrary() {
               type="button"
               className="chord-library__play"
               data-testid="chord-play"
-              onClick={play}
+              onClick={() => strum(voicing)}
             >
               Anhören
             </button>

@@ -5,7 +5,7 @@ import './SongsTab.css';
 
 // The Songs tab: a segmented control switches between the song book ("Songs")
 // and the chord library ("Griffe"). The last segment is remembered; it opens
-// on "Griffe" until the song book exists.
+// on "Songs".
 
 const STORAGE_KEY = 'musik-songs-settings';
 
@@ -17,14 +17,14 @@ const SEGMENTS: { id: Segment; label: string }[] = [
 ];
 
 function loadSegment(): Segment {
-  if (typeof window === 'undefined') return 'griffe';
+  if (typeof window === 'undefined') return 'songs';
   try {
     const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? 'null') as {
       segment?: unknown;
     } | null;
-    return parsed?.segment === 'songs' ? 'songs' : 'griffe';
+    return parsed?.segment === 'griffe' ? 'griffe' : 'songs';
   } catch {
-    return 'griffe';
+    return 'songs';
   }
 }
 

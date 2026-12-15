@@ -1,12 +1,12 @@
 .songs-panel {
   position: relative;
   z-index: 3;
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
 }
 
-.songs-panel__text {
-  margin: 0;
+.songs-panel__error {
+  margin: 8px 0 0;
   font-size: 14px;
-  line-height: 1.45;
-  color: var(--muted);
+  color: var(--kultur);
 }
