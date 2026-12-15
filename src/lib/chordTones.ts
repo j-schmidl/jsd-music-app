@@ -6,7 +6,7 @@
 import { voicingMidi } from './guitarStrum.ts';
 
 /** The part of a voicing the check needs; `GuitarVoicing` satisfies it. */
-export interface VoicingShape {
+interface VoicingShape {
   frets: number[];
   baseFret: number;
 }
@@ -35,7 +35,7 @@ const DEGREE: Readonly<Record<string, number>> = {
   '7': 11,
 };
 
-export interface ToneSpec {
+interface ToneSpec {
   /** Every pitch class (semitones above the root) that belongs to the chord. */
   tones: readonly number[];
   /** The subset of `tones` that may be left out of a voicing; the rest must sound. */
@@ -135,7 +135,7 @@ const BASS_PC: Readonly<Record<string, number>> = {
   B: 11,
 };
 
-export interface SuffixTones extends ToneSpec {
+interface SuffixTones extends ToneSpec {
   /** Slash entries only: the pitch class the lowest sounding note must have. */
   bass?: number;
 }
@@ -162,7 +162,7 @@ export function suffixTones(suffixId: string): SuffixTones {
 // Checking a voicing
 // ---------------------------------------------------------------------------
 
-export interface VoicingAnalysis {
+interface VoicingAnalysis {
   /** Sounding pitch classes (0-11, C = 0), ascending. */
   sounding: number[];
   /** Pitch class of the lowest sounding note; null if every string is muted. */
