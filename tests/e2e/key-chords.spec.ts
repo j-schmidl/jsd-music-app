@@ -74,4 +74,73 @@ test.describe('Lernen — Akkorde nach Tonart', () => {
     await expect(page.getByTestId('key-title')).toHaveText('A-Dur');
     expect(errors).toEqual([]);
   });
+
+  test('the toggle switches between Dreiklänge, Septakkorde and sus', async ({ page }) => {
+    await openKeyChords(page);
+    await expect(page.getByTestId('key-variant-triads')).toHaveAttribute('aria-checked', 'true');
+
+    await page.getByTestId('key-variant-sevenths').click();
+    await expect(page.getByTestId('key-variant-sevenths')).toHaveAttribute('aria-checked', 'true');
+    expect(await chordNames(page)).toEqual(['Cmaj7', 'Dm7', 'Em7', 'Fmaj7', 'G7', 'Am7', 'Bm7b5']);
+    await expect(page.getByTestId('chord-row-5')).toContainText('V7');
+    await expect(page.getByTestId('chord-row-5')).toContainText('G B D F');
+    await expect(page.getByTestId('chord-row-7')).toContainText('viiø7');
+
+    await page.getByTestId('key-variant-sus').click();
+    const sus = page.getByTestId('key-chord-list').locator('[data-name]');
+    await expect(sus).toHaveCount(10);
+    await expect(page.getByTestId('chord-row-3-sus4')).toHaveAttribute('data-name', 'Esus4');
+    await expect(page.getByTestId('chord-row-3-sus2')).toHaveCount(0);
+    await expect(page.getByTestId('chord-row-4-sus2')).toHaveAttribute('data-name', 'Fsus2');
+    await expect(page.getByTestId('chord-row-4-sus4')).toHaveCount(0);
+    await expect(page.getByTestId('key-sus-missing')).toContainText('Stufe 7 (B)');
+
+    // The key follows the variant: E major in sevenths.
+    await page.getByTestId('key-variant-sevenths').click();
+    await page.getByTestId('key-tonic-E').click();
+    expect(await chordNames(page)).toEqual([
+      'Emaj7',
+      'F#m7',
+      'G#m7',
+      'Amaj7',
+      'B7',
+      'C#m7',
+      'D#m7b5',
+    ]);
+
+    await page.getByTestId('key-variant-triads').click();
+    expect(await chordNames(page)).toEqual(['E', 'F#m', 'G#m', 'A', 'B', 'C#m', 'D#dim']);
+  });
+
+  test('the chosen variant survives a reload', async ({ page }) => {
+    await openKeyChords(page);
+    await page.getByTestId('key-variant-sevenths').click();
+    await page.reload();
+    await page.getByTestId('nav-lernen').click();
+    await page.getByTestId('lernen-tile-key-chords').click();
+    await expect(page.getByTestId('key-variant-sevenths')).toHaveAttribute('aria-checked', 'true');
+    expect(await chordNames(page)).toEqual(['Cmaj7', 'Dm7', 'Em7', 'Fmaj7', 'G7', 'Am7', 'Bm7b5']);
+  });
+
+  test('old stored settings without a variant open with Dreiklänge', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'musik-keychords-settings',
+        JSON.stringify({ mode: 'minor', tonic: 'A' }),
+      );
+    });
+    await openKeyChords(page);
+    await expect(page.getByTestId('key-title')).toHaveText('A-Moll');
+    await expect(page.getByTestId('key-variant-triads')).toHaveAttribute('aria-checked', 'true');
+    expect(await chordNames(page)).toEqual(['Am', 'Bdim', 'C', 'Dm', 'Em', 'F', 'G']);
+  });
+
+  test('every toggle option is at least 44px high', async ({ page }) => {
+    await openKeyChords(page);
+    for (const id of ['triads', 'sevenths', 'sus']) {
+      const box = await page.getByTestId(`key-variant-${id}`).boundingBox();
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+    }
+  });
 });
