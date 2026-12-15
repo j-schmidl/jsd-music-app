@@ -275,7 +275,7 @@ export function quizExplanation(chord: QuizChord): string {
   if (chord.inKey) {
     const extra =
       chord.name === 'G7'
-        ? ' G7 ist der einzige „7“ ohne m oder maj, der ganz in C-Dur bleibt: die Dominante.'
+        ? ' G7 ist der einzige reine „7“-Akkord (ohne m, maj oder sus), der ganz in C-Dur bleibt: die Dominante.'
         : '';
     return `${head} alles weiße Tasten. Bleibt in C-Dur.${extra}`;
   }
