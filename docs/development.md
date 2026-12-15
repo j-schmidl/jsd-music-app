@@ -40,11 +40,13 @@ Netlify. `.editorconfig` keeps editors aligned with Prettier.
 ## Tests
 
 - **Vitest** for unit tests, co-located as `src/**/*.test.ts`, covering the pure
-  `lib/` layer (`tuning`, `intonation`, `scales`, `chords`, `keyChords`, `tone`,
+  `lib/` layer (`tuning`, `intonation`, `scales`, `chords`, `keyChords`, `chordLibrary`, `songSheet`, `tone`,
   `bpm`, `onset`, `loop`, `timeStretch`, `wav`, `waveform`). The
   onset/bpm tests decode **real WAV excerpts** in `tests/fixtures/audio/`
   (`<bpm>bpm-<timbre>.wav`) and assert detected tempo to within ±3 BPM — the exact
-  algorithm that runs live is the one under test.
+  algorithm that runs live is the one under test. The `songSheet` tests parse
+  **public-domain song sheets** in `tests/fixtures/songs/` (ChordPro, chords over lyrics, UG raw
+  markup, German notation); each fixture names its source in a `#` header.
 - **Playwright** for E2E, under `tests/e2e/`, in Chromium at a `Pixel 7` mobile
   viewport (the project is mobile-first — tests run at mobile dimensions). Covers
   shell, nav, theme default + toggle + persistence, auto/manual mode switching,
@@ -78,6 +80,37 @@ npm run format:check  # Prettier — verify formatting without writing (used by 
 Mic access on iOS Safari requires HTTPS. For phone testing over the local network,
 use `npm run dev -- --host` and access via the laptop's local IP (you'll need to
 accept a self-signed cert).
+
+## Chord data
+
+The guitar chord voicings (12 roots x 63 chord types, 1,986 positions: 2,069 in the package, minus 91 left out, plus 8 derived) come from the npm
+package [`@tombatossals/chords-db`](https://github.com/tombatossals/chords-db) 0.5.1, **MIT
+licensed, copyright (c) 2016 David Rubert**. They are vendored as a generated TypeScript module,
+`src/data/guitarChords.ts`, not installed as a dependency: the full licence text sits in the
+file header and must stay there. It is a TS module on purpose — the production host rejects
+`.json` files, and Vite bundles the module into its own lazily loaded chunk (`lib/chordLibrary`
+loads it with a dynamic `import()` on the first lookup).
+
+Never edit the file by hand. To regenerate it (for example for a newer package version):
+
+```bash
+mkdir /tmp/chords-db && cd /tmp/chords-db && npm pack @tombatossals/chords-db@0.5.1 && tar xzf *.tgz
+cd <repo> && node scripts/build-chord-data.mjs /tmp/chords-db/package/lib/guitar.json
+```
+
+The script refuses a package that is not MIT licensed, strips the `midi` arrays, copies the
+licence into the header and formats the output with the repo's Prettier config. Frets are
+relative to `baseFret` (absolute fret = fret + baseFret - 1; -1 muted, 0 open). `lib/chordLibrary`
+parses chord symbols, transposes them and looks voicings up; a screen that shows the diagrams should credit the source.
+
+The source is not trusted blindly: `src/lib/chordTones.ts` maps every chord type to its tones and
+checks each voicing (no tone outside the chord, root sounding, bass of a slash chord lowest). The
+build script applies the `EXCLUDED` table (key, suffix, source index, reason) of voicings that fail,
+derives replacements for an entry left empty (a neighbouring key's movable shape, one fret up or
+down, itself checked; listed in the generated header) and refuses to write a file with a failing
+voicing. `chordTones.test.ts` repeats the check over all shipped voicings. The package's `alt`
+entries are b5 triads without a 7th, so all of them are excluded and no `alt` chip is offered; the
+Griffe picker hides every type chip whose entry has no voicing for the root (`suffixesWithVoicings`).
 
 ## Conventions
 

@@ -1,0 +1,12 @@
+.songs-panel {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+}
+
+.songs-panel__error {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--kultur);
+}

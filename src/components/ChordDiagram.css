@@ -1,0 +1,58 @@
+/* Chord diagram (SVG). Sized by width; the viewBox keeps the proportions. */
+.chord-diagram {
+  display: block;
+  height: auto;
+  color: var(--fg);
+  font-family: var(--font-title);
+}
+
+.chord-diagram--sm {
+  width: 84px;
+}
+
+.chord-diagram--lg {
+  width: 100%;
+  max-width: 300px;
+  margin-inline: auto;
+}
+
+.chord-diagram__string,
+.chord-diagram__fret {
+  stroke: color-mix(in srgb, var(--fg) 45%, transparent);
+  stroke-width: 0.8;
+}
+
+.chord-diagram__nut {
+  stroke: var(--fg);
+  stroke-width: 3.5;
+}
+
+.chord-diagram__mute {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.chord-diagram__open {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.4;
+}
+
+.chord-diagram__dot circle,
+.chord-diagram__barre {
+  fill: var(--musik);
+}
+
+.chord-diagram__dot text {
+  fill: var(--fund-02);
+  font-size: 7px;
+  font-weight: 700;
+}
+
+.chord-diagram__basefret {
+  fill: var(--muted);
+  font-size: 8px;
+  font-weight: 700;
+}

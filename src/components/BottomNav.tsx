@@ -11,6 +11,7 @@ const TABS: Tab[] = [
   { id: 'metronom', label: 'Metronom', icon: <MetronomeIcon /> },
   { id: 'loopstation', label: 'Loopstation', icon: <LoopIcon /> },
   { id: 'lernen', label: 'Lernen', icon: <LearnIcon /> },
+  { id: 'songs', label: 'Songs', icon: <SongsIcon /> },
 ];
 
 type Props = {
@@ -111,6 +112,25 @@ function MetronomeIcon() {
       <path d="M9 3h6l3 18H6L9 3z" />
       <line x1="7.5" y1="15" x2="16.5" y2="15" />
       <line x1="12" y1="15" x2="15" y2="5" />
+    </svg>
+  );
+}
+
+// A note on a staff-like sheet: the song book.
+function SongsIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 18V5l11-2v13" />
+      <circle cx="6" cy="18" r="3" />
+      <circle cx="17" cy="16" r="3" />
     </svg>
   );
 }

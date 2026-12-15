@@ -13,6 +13,7 @@ import { Metronome } from './components/Metronome';
 import { MicButton } from './components/MicButton';
 import { MinorScales } from './components/MinorScales';
 import { Loopstation } from './components/Loopstation';
+import { SongsTab } from './components/SongsTab';
 import { ThemeToggle } from './components/ThemeToggle';
 import { Tuner } from './components/Tuner';
 import { TuningSelector } from './components/TuningSelector';
@@ -158,6 +159,7 @@ export default function App() {
   const isMetronom = activeTab === 'metronom';
   const isLoopstation = activeTab === 'loopstation';
   const isLernen = activeTab === 'lernen';
+  const isSongs = activeTab === 'songs';
 
   return (
     <div className="app" data-theme-current={theme}>
@@ -260,6 +262,7 @@ export default function App() {
         )}
         {isMetronom && <Metronome />}
         {isLoopstation && <Loopstation />}
+        {isSongs && <SongsTab />}
         {isLernen && lernenScreen === 'menu' && <LernenMenu onOpen={setLernenScreen} />}
         {isLernen && lernenScreen !== 'menu' && (
           <>

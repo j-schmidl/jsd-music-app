@@ -1,0 +1,87 @@
+.song-sheet {
+  /* Full width of the screen: the chord at column 0 keeps its whole tap area. */
+  margin: 0 -16px;
+  overflow-x: auto;
+  padding: 14px 18px;
+  font-family: var(--font-title);
+  font-size: var(--song-font, 14px);
+  line-height: 1.4;
+  color: var(--fg);
+}
+
+.song-sheet__body {
+  width: max-content;
+  min-width: 100%;
+}
+
+.song-sheet__section {
+  margin-bottom: 0.9em;
+}
+
+.song-sheet__label {
+  margin: 0 0 0.3em;
+  font-family: var(--font-title);
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.song-sheet__chords,
+.song-sheet__lyrics,
+.song-sheet__tab {
+  margin: 0;
+  white-space: pre;
+}
+
+.song-sheet__tab {
+  font: inherit;
+  color: var(--muted);
+}
+
+.song-sheet__lyrics {
+  min-height: 1.4em;
+}
+
+.song-sheet__chords {
+  min-height: 1.4em;
+  font-weight: 700;
+  color: var(--musik);
+}
+
+.song-sheet__mark {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* A chord is a button. Padding makes the tap area at least 44 x 44 px; the
+   equal negative margin gives the padding back, so the chord keeps its exact
+   column and the rows do not grow. */
+.song-sheet__chord {
+  display: inline-block;
+  margin: -14px -18px;
+  padding: 14px 18px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-sheet__chord:active,
+.song-sheet__chord:focus-visible {
+  background: color-mix(in srgb, var(--musik) 22%, transparent);
+  border-radius: 8px;
+  outline: none;
+}
+
+.song-sheet__comment {
+  font-style: italic;
+  color: var(--muted);
+}
+
+.song-sheet__gap {
+  height: 0.8em;
+}

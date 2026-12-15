@@ -1,0 +1,149 @@
+.song-list {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+
+.song-list__new {
+  align-self: stretch;
+  min-height: 48px;
+  border: none;
+  border-radius: 999px;
+  background: var(--musik);
+  color: var(--fund-02);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-list__empty {
+  margin: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.song-list__items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.song-list__item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.song-list__open {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-list__title {
+  max-width: 100%;
+  font-family: var(--font-title);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.song-list__artist {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.song-list__btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-list__btn--danger {
+  color: var(--fund-02);
+  background: var(--kultur);
+}
+
+.song-list__confirm {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+}
+
+.song-list__confirm-text {
+  flex: 1 1 100%;
+  font-size: 14px;
+}
+
+.song-list__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.song-list__tool {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-list__tool:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.song-list__message,
+.song-list__error {
+  margin: 0;
+  font-size: 14px;
+}
+
+.song-list__error {
+  color: var(--kultur);
+}
