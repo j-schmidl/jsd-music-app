@@ -90,9 +90,10 @@ export function KeyChords() {
     return progressionChords.filter((c) => !have.has(c.degree));
   }, [variant, chords, progressionChords]);
   // The relative key shares all seven chords: vi of a major key, III of a minor one.
-  const triads = progressionChords;
   const relative =
-    mode === 'major' ? keyLabel(triads[5].root, 'minor') : keyLabel(triads[2].root, 'major');
+    mode === 'major'
+      ? keyLabel(progressionChords[5].root, 'minor')
+      : keyLabel(progressionChords[2].root, 'major');
 
   const setMode = (next: KeyMode) => {
     if (next === mode) return;
@@ -192,7 +193,7 @@ export function KeyChords() {
           {keyLabel(tonic, mode)}
         </span>
         <span className="key-chords__scale" data-testid="key-scale">
-          {triads.map((c) => c.root).join(' ')}
+          {progressionChords.map((c) => c.root).join(' ')}
         </span>
       </div>
 
