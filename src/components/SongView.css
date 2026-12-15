@@ -1,0 +1,135 @@
+/* The toolbar is rendered into <body> (above the tab bar) and fixed to the bottom; while the view is open the page gets
+   room for it below the content, so the tab bar at the page end stays visible. */
+:root {
+  --song-toolbar-h: calc(56px + env(safe-area-inset-bottom));
+}
+
+html.song-view-open .app {
+  padding-bottom: var(--song-toolbar-h);
+}
+
+.song-view {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.song-view__bar {
+  display: flex;
+  justify-content: space-between;
+}
+
+.song-view__btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--musik);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-view__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.song-view__artist,
+.song-view__capo {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.song-view__strip {
+  display: flex;
+  gap: 4px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+}
+
+.song-view__strip-chord {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font-title);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-view__toolbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(100%, 430px);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  background: var(--surface-2);
+  transform: translateX(-50%);
+}
+
+.song-view__controls,
+.song-view__more {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.song-view__stepper {
+  display: flex;
+  align-items: center;
+}
+
+.song-view__ctl {
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-title);
+  font-size: 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-view__ctl--play {
+  background: var(--musik);
+  color: var(--fund-02);
+}
+
+.song-view__value {
+  min-width: 36px;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 14px;
+}
+
+.song-view__more {
+  padding-bottom: 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+}

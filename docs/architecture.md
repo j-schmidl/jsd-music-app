@@ -172,11 +172,15 @@ Persist:   IndexedDB `musik-loopstation` (lib/loopStorage); WAV via lib/wav
   `getUserMedia` when the tab is left closes the stream it gets. `openMic` also
   closes the stream when a later step fails, such as loading the worklet.
 
-### Songs — Griffe (chord library)
+### Songs — Songs (song book) and Griffe (chord library)
 
 ```
 SongsTab (segmented control Songs | Griffe, persisted)
-  ├─ SongsPanel      placeholder for the song list/viewer (a later story replaces it)
+  ├─ SongsPanel      three screens of one panel: list → editor → song view
+  │    ├─ SongList / SongEditor (preview) / SongView (toolbar, chord strip)
+  │    ├─ SongSheet     shared renderer (preview: text, view: chord buttons)
+  │    ├─ ChordSheet    bottom sheet: ChordDiagram + pager + "Anhören"
+  │    └─ lib/songSheet (parser) · lib/songView (pure view helpers) · lib/songStorage (IndexedDB)
   └─ ChordLibrary    root picker + type picker + search + pager + "Anhören"
         ├─ ChordDiagram (SVG, size lg)       ← lib/chordDiagram (geometry, aria label)
         ├─ lib/chordLibrary: parseChordSymbol, entryFor, voicingsFor (lazy data)
@@ -185,7 +189,7 @@ SongsTab (segmented control Songs | Griffe, persisted)
 
 - **`<SongsTab>`** — the fifth tab. A `role="tablist"` segmented control switches
   between "Songs" (`<SongsPanel>`) and "Griffe" (`<ChordLibrary>`); the last
-  segment is stored under `musik-songs-settings` and the tab opens on "Griffe"
+  segment is stored under `musik-songs-settings` and the tab opens on "Songs"
   by default.
 - **`lib/chordLibrary.ts`** — chord-symbol parsing and formatting, the suffix
   catalog for the pickers and `voicingsFor(symbol)`, which `import()`s
@@ -204,6 +208,50 @@ SongsTab (segmented control Songs | Griffe, persisted)
   inside the tap (iOS gesture rule) and the rest on 40 ms timers.
 - **`ChordDiagramVoicing`** (`lib/chordDiagram.ts`) is an alias of the data
   module's `GuitarVoicing` (type-only import, the data stays lazy).
+
+#### Song book
+
+The owner pastes chord sheets (chords above the lyrics as copied from a website,
+or ChordPro); the app never fetches songs. They live only in IndexedDB on the
+device.
+
+- **`lib/songSheet.ts`** — the parser (`parseSongSheet`, `transposeSong`,
+  `songChords`, `layoutChords`): text → `Song` of sections and lines
+  (`pair | chords | lyrics | tab | comment | empty`) with chord columns.
+- **`lib/songStorage.ts`** — database `musik-songs` (version 1), store `songs`
+  (keyPath `id`). A `SongRecord` holds title, artist, the pasted `text`
+  verbatim, `format`/`notation` (`auto` or forced) and the per-song
+  `view: {transpose, capo?, fontSize, scrollSpeed}`. Export is ONE JSON file
+  (`{kind: 'jsd-songbook', version: 1, songs}`), so text and view settings
+  round-trip; it is a user download (Blob + `a[download]`), not a served file.
+  "Teilen" (share sheet with the file) appears only when `navigator.canShare`
+  accepts files. Import validates every entry (`parseSongRecord` clamps the view
+  settings), skips ids that already exist and reports added / duplicate /
+  unusable counts. Defaults, validation, bundle and duplicate logic are pure and
+  unit-tested; the IndexedDB part is covered by the E2E spec.
+- **`lib/songView.ts`** — pure helpers of the view: `shapesFor` (capo rule),
+  `rowSegments` (a chord row as pad + chord, through `layoutChords`),
+  `stepView` limits, `songHead` (editor preview), `describeSong` (info line).
+- **Capo rule:** the sheet shows the chords as they sound; with capo n the shown
+  shapes are `transposeSong(song, transpose − n)`, labelled "Capo n".
+- **`<SongSheet>`** — monospace (Space Mono) sheet. Lines never wrap, because a
+  wrapped line tears a chord from its syllable; the whole sheet is one block that
+  scrolls sideways, so all lines keep their alignment. A chord is a `<button>`
+  whose padding gives a ≥44 px tap area and whose equal negative margin gives
+  the space back, so it keeps its column and the rows do not grow. Without
+  `onChord` (editor preview) chords are plain text.
+- **`<SongView>`** — chord strip (`songChords` of the displayed song),
+  bottom toolbar (transpose, auto-scroll, a "more" row for capo, tempo and font
+  size), and `<ChordSheet>`. Every change goes up through `onViewChange` and is
+  saved per song. The toolbar is `position: fixed`, because `.app` has
+  `overflow: hidden` (sticky does not work inside it, and the tab bar is not
+  pinned on long pages either); while the view is open `html.song-view-open`
+  adds bottom padding to `.app`, so the tab bar at the end of the page is not
+  covered. `hooks/useAutoScroll` scrolls the window from
+  requestAnimationFrame with a float position and picks up manual scrolling;
+  `hooks/useWakeLock` holds a screen wake lock while scrolling (feature-detected,
+  re-requested on `visibilitychange`, released on pause and unmount).
+  `hooks/useStrum` is the strum playback shared with `<ChordLibrary>`.
 
 ### Lernen — music-theory games
 

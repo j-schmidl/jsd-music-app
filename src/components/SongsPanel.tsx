@@ -9,11 +9,11 @@ import {
   putSong,
   shareSongs,
   type SongRecord,
+  type SongViewSettings,
 } from '../lib/songStorage';
 import { SongEditor } from './SongEditor';
 import { SongList } from './SongList';
-import { SongSheet } from './SongSheet';
-import { parseRecord } from '../lib/songView';
+import { SongView } from './SongView';
 import './SongsPanel.css';
 
 // The "Songs" segment of the Songs tab: the song list, the editor and the song
@@ -81,6 +81,15 @@ export function SongsPanel() {
       setScreen({ kind: 'view', song });
     });
 
+  // The view settings are saved with every change and kept in the open screen.
+  const changeView = (song: SongRecord, view: SongViewSettings) => {
+    const next = { ...song, view };
+    setScreen({ kind: 'view', song: next });
+    void run(async () => {
+      await putSong(next);
+    });
+  };
+
   const list = () => {
     void refresh();
     setScreen({ kind: 'list' });
@@ -121,20 +130,13 @@ export function SongsPanel() {
         />
       )}
       {screen.kind === 'view' && (
-        <div data-testid="song-view">
-          <button type="button" data-testid="song-back" onClick={list}>
-            ‹ Liste
-          </button>
-          <button
-            type="button"
-            data-testid="song-edit"
-            onClick={() => setScreen({ kind: 'edit', song: screen.song })}
-          >
-            Bearbeiten
-          </button>
-          <h2>{screen.song.title}</h2>
-          <SongSheet song={parseRecord(screen.song)} fontSize={screen.song.view.fontSize} />
-        </div>
+        <SongView
+          key={screen.song.id}
+          song={screen.song}
+          onBack={list}
+          onEdit={() => setScreen({ kind: 'edit', song: screen.song })}
+          onViewChange={(view) => changeView(screen.song, view)}
+        />
       )}
       {screen.kind !== 'list' && error && (
         <p className="songs-panel__error" role="alert">
