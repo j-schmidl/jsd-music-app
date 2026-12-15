@@ -121,7 +121,6 @@ export function ChordLibrary() {
           className="chord-library__input"
           data-testid="chord-search"
           type="text"
-          inputMode="text"
           autoCapitalize="characters"
           autoComplete="off"
           autoCorrect="off"
